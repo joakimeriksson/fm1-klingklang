@@ -1,0 +1,24 @@
+# PLAY says KLING KLANG on the drone; then keys sing the phrases; patches
+100 shot
+200 bd 12
+1500 shot
+3500 bd 12
+3600 enc 1 1
+3700 kd 5
+3800 kd 9
+3900 kd 12
+5000 shot
+6500 ku 5
+6500 ku 9
+6500 ku 12
+6800 enc 6 1
+7000 bd 12
+9500 bd 12
+9600 enc 6 1
+9700 enc 1 1
+9800 kd 12
+12000 ku 12
+12100 enc 6 1
+12200 bd 12
+14800 bd 12
+15000 end

@@ -1,0 +1,28 @@
+# the factory sequence running (PLAY), a key transposing it, the patches stepped through, then the keys
+100 shot
+200 bd 12
+4000 kd 7
+4100 ku 7
+4200 shot
+6000 enc 6 1
+8000 enc 6 1
+10000 bd 12
+10100 bd 6
+10200 shot
+10500 enc 6 1
+10600 enc 6 1
+10700 on 50
+11500 off 50
+11600 on 57
+12000 on 62
+12600 off 62
+12700 off 57
+13000 enc 6 1
+13100 on 62
+13800 off 62
+14000 enc 6 1
+14100 on 50
+14200 off 50
+14400 on 53
+14500 off 53
+15500 end

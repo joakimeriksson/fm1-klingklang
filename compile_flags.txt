@@ -1,0 +1,6 @@
+-std=c11
+-Wall
+-I../fm1-dock/firmware/dock
+-I../fm1-dock/firmware/gen
+-Imodules/lib
+-DHB_DESC=const hb_module_t hb_module

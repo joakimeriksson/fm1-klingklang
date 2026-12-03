@@ -1,0 +1,11 @@
+# ROBODRUMS on MIDI clock: its own tempo 115; clock at 140, start (FA); at 3 s the clock goes to 90; at 5 s it stops
+# (the own tempo again, half a second on); FC at 7 s, FB at 7.5 s with the clock at 120 (on from where it stopped)
+0 clk 140
+100 rt 250
+3000 clk 90
+5000 clk 0
+7000 rt 252
+7500 clk 120
+7500 rt 251
+9500 rt 252
+10000 end

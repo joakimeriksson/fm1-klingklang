@@ -1,0 +1,128 @@
+{
+ "_": "tools/film/make.py: the KLINGKLANG film. keys: fm1-live's FM1_BENCH_KEYS on an emulated SMK-37 (ms:name, ms:name^ releases, ms:e1:N turns K2); captions in seconds of the clip, which starts at `from` s of the run",
+ "ms": 47000,
+ "keys": "900:patch,2800:patch^,3200:e1:1,3500:e1:1,3800:e1:1,4100:e1:1,4400:e1:1,4600:scale,4680:scale^,6500:scale,6580:scale^,8000:scale,8080:scale^,9500:scale,9580:scale^,11000:scale,11080:scale^,12500:globe,12580:globe^,13500:seq play,13580:seq play^,26000:scale,26080:scale^,26200:scale,26280:scale^,26400:scale,26480:scale^,30300:scale,30380:scale^,33000:scale,33080:scale^,33200:scale,33280:scale^,45800:seq play,45880:seq play^",
+ "title": {
+  "from": 27.0,
+  "dur": 5.0,
+  "lines": [
+   [
+    "KLINGKLANG",
+    120
+   ],
+   [
+    "MINIMOOG \u00b7 VOCODER \u00b7 POLYMOOG \u00b7 ROBODRUMS",
+    44
+   ],
+   [
+    " ",
+    6
+   ],
+   [
+    "four instruments of 1978 as one fm1-dock module",
+    34
+   ],
+   [
+    "on the M-Vave SMK-37, in fm1-emu",
+    30
+   ]
+  ]
+ },
+ "play": {
+  "from": 0.6,
+  "dur": 45.6,
+  "captions": [
+   {
+    "text": "Hold PATCH: the module list",
+    "sub": "KLINGKLANG, four instruments as one",
+    "from": 0.5,
+    "to": 3.8
+   },
+   {
+    "text": "MINIMOOG",
+    "sub": "the bass line, with its Synthanorma-style sequencer",
+    "from": 4.3,
+    "to": 5.8
+   },
+   {
+    "text": "VOCODER",
+    "sub": "twenty bands after the Sennheiser VSM 201, and a robot voice of its own",
+    "from": 5.9,
+    "to": 7.3
+   },
+   {
+    "text": "POLYMOOG",
+    "sub": "strings, brass, vibes: six voices",
+    "from": 7.4,
+    "to": 8.8
+   },
+   {
+    "text": "ROBODRUMS",
+    "sub": "struck electronic drums on switch rows",
+    "from": 8.9,
+    "to": 10.3
+   },
+   {
+    "text": "The tracker",
+    "sub": "four tracks, one per instrument \u00b7 GLOBE: the song \u00b7 SEQ PLAY",
+    "from": 10.4,
+    "to": 12.7
+   },
+   {
+    "text": "MASCHINEN-ZEIT",
+    "sub": "drums and bass run on the tracker's MIDI clock",
+    "from": 13.0,
+    "to": 17.0
+   },
+   {
+    "text": "SYN VIOLIN over the verse",
+    "sub": "the vocoder sings MASCHINE, COMPUTER, ROBOTER, ELEKTRONIK",
+    "from": 17.6,
+    "to": 22.0
+   },
+   {
+    "text": "The hook: I AM A MACHINE",
+    "sub": "the vocoder's twenty bands, live \u00b7 BRASS stabs on the off-beats",
+    "from": 25.6,
+    "to": 27.7
+   },
+   {
+    "text": "ROBOT",
+    "sub": "a phrase of its own, on Gm and A",
+    "from": 27.9,
+    "to": 29.6
+   },
+   {
+    "text": "The break: VIBES",
+    "sub": "POLYMOOG arpeggiates in eighths while the voice counts",
+    "from": 29.9,
+    "to": 32.3
+   }
+  ]
+ },
+ "outro": {
+  "lines": [
+   [
+    "MASCHINEN-ZEIT",
+    80
+   ],
+   [
+    "a song for KLINGKLANG's tracker",
+    34
+   ],
+   [
+    " ",
+    6
+   ],
+   [
+    "github.com/joakimeriksson/fm1-klingklang",
+    34
+   ],
+   [
+    "fm1-dock \u00b7 fm1-emu",
+    28
+   ]
+  ],
+  "fade_in_before_end": 4.6
+ }
+}

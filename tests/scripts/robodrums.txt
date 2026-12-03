@@ -1,0 +1,26 @@
+# the factory pattern, the kits, every voice struck, then the patterns
+100 shot
+200 bd 12
+2300 shot
+4400 enc 6 1
+6500 enc 6 1
+8600 enc 6 1
+10700 bd 12
+10800 enc 6 -3
+11000 kd 0
+11300 kd 1
+11600 kd 2
+11900 kd 3
+12200 kd 4
+12900 kd 5
+13300 kd 6
+13700 kd 7
+14000 kd 8
+14400 bd 6
+14500 shot
+14600 bd 11
+14700 enc 1 2
+14800 bd 12
+17000 enc 1 5
+19000 shot
+19100 end
