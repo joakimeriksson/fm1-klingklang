@@ -157,7 +157,7 @@ there are no part levels yet. In fm1-emu, all four playing: 60 % of a block at w
 
 | Song | Key, tempo | What plays |
 |---|---|---|
-| `songs/maschinen-zeit.hbk` MASCHINEN-ZEIT | D minor, 112 BPM | ROBODRUMS' and MINIMOOG's own sequencers on the tracker's clock, POLYMOOG's strings, brass and vibes, the VOCODER's phrases |
+| `songs/maschinen-zeit.hbk` MASCHINEN-ZEIT | D minor, 112 BPM | ROBODRUMS' and MINIMOOG's own sequencers on the tracker's clock, POLYMOOG's strings, brass and vibes, the VOCODER singing English words in LPC mode |
 | `songs/automat.hbk` AUTOMAT | A minor, 118 BPM, 1:58 | a vending machine counting in ones and noughts: CALC BLEEPs, RING HITs, ROBO SWEEP's bass, VIBES off the beat, a HARPSI hook in the echo, three verses and "Automat" |
 | `songs/satellit.hbk` SATELLIT | E minor, 100 BPM, 1:55 | a satellite circling in the dark: WIND NOISE, VIBES signals in the echo, OCTAVE BASS, the ORCHESTRON's choir, ZAP RISEs into the chorus, "Hoerst du mich?" |
 

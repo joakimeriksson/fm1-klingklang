@@ -25,10 +25,11 @@
 #define VC_UNVOICED 1
 #endif
 #ifndef VC_LPC_LEVEL
-#define VC_LPC_LEVEL (Q16 / 6)                  /* the LPC voice's level out of its lattice (peaks ~ -4 dBFS) */
+#define VC_LPC_LEVEL (Q16 / 3)                  /* the LPC voice's level out of its lattice: forward, to carry over a band */
 #endif
 #ifndef VC_LPC_HISS
-#define VC_LPC_HISS (4 * Q16)                   /* LPC: the hiss on unvoiced frames against the keys' buzz */
+#define VC_LPC_HISS (2 * Q16)                   /* LPC: the hiss on unvoiced frames against the keys' buzz: the
+                                                 * fricatives as loud against the vowels as in Kokoro's own voice */
 #endif
 #ifndef VC_LPC_SPEECH
 #define VC_LPC_SPEECH (Q16 / 2)                 /* the same as the twenty bands' voice (VOCODER) */
