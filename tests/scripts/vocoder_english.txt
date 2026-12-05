@@ -1,0 +1,20 @@
+# the English speaker (vc_tts.h): LPC ROBOT says HELLO, TALKING, MACHINES, ANY WORDS on a held A2; then VOCODER mode
+100 pc 6
+200 cc 75 16
+250 on 45 100
+2400 off 45
+2600 cc 75 17
+2650 on 45 100
+4600 off 45
+4800 cc 75 18
+4850 on 45 100
+7600 off 45
+7800 cc 75 19
+7850 on 45 100
+8000 shot
+10200 off 45
+10400 pc 0
+10500 cc 75 17
+10550 on 45 100
+12500 off 45
+12700 end

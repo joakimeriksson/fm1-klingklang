@@ -24,10 +24,16 @@ static const vc_phrase_t VC_PHRASES[] = {
     { "AUTOMAT",       "A U T O M A: T _ A U T O M A: T ," },
     { "SATELLIT",      "Z A T @ L I: T ," },
     { "HOERST DU MICH","H OE: R S T _ D U: _ M IH CH ," },
+    /* English, the English speaker's (vc_tts.h; tools/tts_text.py writes them from plain text) */
+    { "HELLO",         "~hZlK1,kQ1n yU1 hL1r mL1" },
+    { "TALKING",       "~qZ kZmpyU1tR I1z tO1kIa" },
+    { "MACHINES",      "~wL1 A1r qZ mZxL1nz qQ1t mJ1k qZ myU1zIk" },
+    { "ANY WORDS",     "~Y1 kQ1n sJ1 E1nL wR1dz yU1 lY1k" },
 };
 #define VC_N_PHRASES ((uint32_t)(sizeof VC_PHRASES / sizeof VC_PHRASES[0]))
 
-/*  phrase speed drone drone_on | shift release sibil emph | wave sub attack rel | volume dry loop free */
+/*  phrase speed drone drone_on | shift release sibil emph | wave sub attack rel | volume dry loop free | name | mode
+ * (VOICE's MODE; SOURCE: the recording, where the phrase has one) */
 static const vc_patch_t VC_PATCHES[] = {
     { 0, 50, 45, 1,   6, 12, 30, 25,   VC_SAW, 0, 21, 55,     80, 0, 0, 0, "ROBOT VOICE" },
     { 2, 40, 38, 1,   5, 18, 25, 20,   VC_BOTH, 40, 21, 60,   80, 0, 0, 0, "DEEP ROBOT" },
@@ -35,6 +41,8 @@ static const vc_patch_t VC_PATCHES[] = {
     { 11, 35, 50, 1,  6, 30, 20, 20,   VC_SAW, 20, 45, 75,    76, 0, 0, 0, "CHOIR VOWEL" },
     { 3, 50, 45, 0,   6, 12, 30, 25,   VC_SAW, 0, 21, 55,     80, 0, 0, 0, "KEYS ONLY" },
     { 0, 50, 45, 1,   6, 12, 30, 25,   VC_SAW, 0, 21, 55,     70, 35, 0, 0, "SPEAKER MIX" },
+    { 2, 50, 45, 1,   6, 12, 30, 25,   VC_SAW, 0, 21, 55,     80, 0, 0, 0, "LPC ROBOT", VC_MODE_LPC },
+    { 3, 50, 45, 1,   6, 12, 30, 25,   VC_BOTH, 30, 30, 60,   78, 0, 0, 0, "LPC CHOIR", VC_MODE_LPC },
 };
 #define VC_N_PATCHES ((uint32_t)(sizeof VC_PATCHES / sizeof VC_PATCHES[0]))
 

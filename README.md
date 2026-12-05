@@ -61,7 +61,15 @@ and steps, not pitches, so it keeps its own. MINIMOOG's and ROBODRUMS' sequencer
 
 **VOCODER.** The keys play the carrier, up to four notes. The first key down says the phrase from its start (**KEYS** RETRIG, on the OUTPUT page); with **KEYS** FREE a phrase already speaking, from a key or **PLAY**, goes on under new notes, detached ones too, and with LOOP on it keeps talking. **PLAY** says it on
 the DRONE note when no key is held.
-- **ALGORITHM** picks the phrase (KLING KLANG, EINS ZWEI, ROBOTER, COMPUTER, …).
+- **ALGORITHM** picks the phrase (KLING KLANG, EINS ZWEI, ROBOTER, COMPUTER, …, and four in English: HELLO,
+  TALKING, MACHINES, ANY WORDS).
+- **LFO** is VOICE: **MODE** VOCODER (the twenty bands) or LPC (a ten-pole LPC-10 filter at 11 kHz, the keys' carrier
+  through it: robotic, and the words easier to hear); **SOURCE** PHONEME (the speakers) or RECORD (phrases encoded by
+  `tools/lpc_encode.py`; none are built in). The presets LPC ROBOT and LPC CHOIR are in LPC mode.
+- The English phrases come from the **English speaker**: a table of 612 sound pairs (diphones, 25 KB) said by
+  Kokoro (`am_michael`), joined at their boundaries and blended where a pair is missing. It covers 90 % of the pairs
+  in running English and can say any English text: `tools/tts_text.py` turns words into its code. A speech
+  recogniser (Whisper) got 77 % of the words of 44 test sentences, against 1 % for the phoneme speaker.
 - **EDIT** is the speaker (phrase, speed, drone); **GLO** the vocoder (band shift, release, sibilance, emphasis);
   **ENV** the carrier (wave, sub-octave, attack, release); **FX** the output (volume, the speaker dry, loop).
 - The screen shows the twenty bands live.
@@ -156,7 +164,7 @@ there are no part levels yet. In fm1-emu, all four playing: 60 % of a block at w
 **Load one from the web**: on fm1-dock's page (Chrome or Edge, the unit on USB), the **Presets** box under the room
 meter: **Restore from a file…**, pick the song's `.hbk` (from the release). Or
 `uv run --with python-rtmidi ../fm1-dock/tools/dock.py bank-put songs/automat.hbk KLINGKLANG`. Either way, then pick
-another module and KLINGKLANG again (the pack reads its song when it starts). To play it: on an FM-1, SCL four times
+another module and KLINGKLANG again (the pack reads its song when it starts). To play it: on an FM-1, SEL four times
 (past the four synths) to the tracker's page, GLO for the song, PLAY; on an SMK-37 the same with SCALE and GLOBE
 (and SEQ PLAY). The pack needs fm1-dock's firmware from main (210526c or later; the next release): on older firmware an FM-1
 runs out of time (it loads and plays on 1.0.1, but overruns). Switch the EFFECT off with KLINGKLANG: four synths
@@ -196,6 +204,8 @@ Beside an [fm1-dock](https://github.com/joakimeriksson/fm1-dock) checkout (`../f
 | `tools/dock.sh [MODULE …]` | builds for the FM-1 with fm1-dock's `tools/hbmod.py`, using JieLi's toolchain (`tools/get_toolchain.sh` in fm1-dock) through Docker on a Mac (colima with Rosetta works) |
 | `tools/emu.sh MODULE MS KEYS` | deploys the `.dock` into fm1-dock 1.0.1's empty release in fm1-emu (`build/fw/`, from the fm1-dock releases) and plays it: `build/emu/MODULE/audio.wav`, `panel.png`, the worst render block |
 | `tools/pack.sh` | the pack: `build/pack/*.dock`, their checksums and `catalog/klingklang.json` (entries for fm1-dock's catalog) |
+| `tools/tts_corpus.py`, `tools/tts_build.py`, `tools/tts_text.py` | the English speaker: Kokoro says every sound pair, the table (`modules/vocoder/vc_tts.h`) is built from them, and English text becomes its code |
+| `tools/lpc_encode.py` | recordings into LPC-10 phrases (`modules/vocoder/vc_lpc.h`, empty as shipped) |
 | `tools/spectrogram.py`, `tools/levels.py`, `tools/vowels.py` | how this was listened to: a spectrogram, peak and RMS per slice, the vocoder's vowels band by band |
 
 In fm1-emu (fm1-dock 1.0.1, empty dock), with no overruns:
