@@ -102,6 +102,12 @@ static void draw_grid(uint32_t full)
     drawn_state = state;
     drawn_pos = (uint32_t)pos;
 }
+static uint32_t drums(void)
+{
+    uint32_t i, k = 0;
+    for (i = 0; i < RD_VOICES; i++) k |= (uint32_t)(rd.vo[i].active != 0) << i;
+    return k;
+}
 static void draw(uint32_t full)
 {
     uint32_t k;
@@ -142,9 +148,11 @@ static void draw(uint32_t full)
         H->save(&set, sizeof set);
         dirty = 0;
     }
-    H->led(HB_BTN_PLAY, rd.running);
-    H->led(HB_BTN_REC, rec);
-    H->led(HB_BTN_SEQ, set.page == PG_ROWS);
+    kk_leds(H, KK_B(HB_BTN_SEQ) | KK_B(HB_BTN_EDIT) | KK_B(HB_BTN_ENV) | KK_B(HB_BTN_PLAY) | KK_B(HB_BTN_REC) |
+               KK_B(HB_BTN_ARP) | KK_B(HB_BTN_SAVE) | KK_B(HB_BTN_OCT_DOWN) | KK_B(HB_BTN_OCT_UP),
+            KK_B(set.page == PG_ROWS ? HB_BTN_SEQ : HB_BTN_EDIT) | (rd.running ? KK_B(HB_BTN_PLAY) : 0u) |
+            (rec ? KK_B(HB_BTN_REC) : 0u),
+            drums());                               /* a drum's key (F3..C#4) while it sounds */
 }
 
 /* ---- the panel */

@@ -168,6 +168,13 @@ static void draw_meter(void)
         H->fill(4 + (int32_t)b * 11, y0 + h - bar, 9, bar, b == 0 || b == VC_BANDS - 1 ? KK_GREY : KK_RED);
     }
 }
+static uint32_t sounding(void)                  /* the keys of the carrier's notes */
+{
+    uint32_t i, k = 0;
+    for (i = 0; i < VC_VOICES; i++)
+        if (vc.v[i].gate) k |= kk_key_bit(vc.v[i].note, 41 + 12 * (int32_t)set.oct);
+    return k;
+}
 static void draw(uint32_t full)
 {
     uint32_t k, speak = vc.speaking;
@@ -196,7 +203,13 @@ static void draw(uint32_t full)
         H->save(&set, sizeof set);
         dirty = 0;
     }
-    H->led(HB_BTN_PLAY, speak);
+    {
+        static const uint8_t PAGE_BTN[] = {[PG_SPEAK] = HB_BTN_EDIT, [PG_VOC] = HB_BTN_GLO, [PG_CAR] = HB_BTN_ENV,
+                                           [PG_OUT] = HB_BTN_FX, [PG_VOICE] = HB_BTN_LFO};
+        kk_leds(H, KK_B(HB_BTN_EDIT) | KK_B(HB_BTN_GLO) | KK_B(HB_BTN_ENV) | KK_B(HB_BTN_FX) | KK_B(HB_BTN_LFO) |
+                   KK_B(HB_BTN_PLAY) | KK_B(HB_BTN_ARP) | KK_B(HB_BTN_SAVE) | KK_B(HB_BTN_OCT_DOWN) | KK_B(HB_BTN_OCT_UP),
+                KK_B(PAGE_BTN[set.page]) | (speak ? KK_B(HB_BTN_PLAY) : 0u), sounding());
+    }
 }
 
 /* ---- the panel */

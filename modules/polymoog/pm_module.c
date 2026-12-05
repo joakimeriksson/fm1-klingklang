@@ -97,6 +97,16 @@ static void draw(uint32_t full)
         H->save(&set, sizeof set);
         dirty = 0;
     }
+    {
+        static const uint8_t PAGE_BTN[N_PAGES] = {HB_BTN_EDIT, HB_BTN_EDIT, HB_BTN_EDIT, HB_BTN_ENV, HB_BTN_ENV,
+                                                  HB_BTN_GLO, HB_BTN_FX};
+        uint32_t keys = 0;
+        for (k = 0; k < PM_VOICES; k++)
+            if (pm.v[k].gate) keys |= kk_key_bit(pm.v[k].note, 41 + 12 * (int32_t)set.oct);
+        kk_leds(H, KK_B(HB_BTN_EDIT) | KK_B(HB_BTN_ENV) | KK_B(HB_BTN_GLO) | KK_B(HB_BTN_FX) | KK_B(HB_BTN_ARP) |
+                   KK_B(HB_BTN_SAVE) | KK_B(HB_BTN_OCT_DOWN) | KK_B(HB_BTN_OCT_UP),
+                KK_B(PAGE_BTN[set.page]), keys);
+    }
 }
 
 static void cycle(const uint8_t *pages, uint32_t n)

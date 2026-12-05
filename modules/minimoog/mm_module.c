@@ -180,9 +180,15 @@ static void draw(uint32_t full)
         H->save(&set, sizeof set);
         dirty = 0;
     }
-    H->led(HB_BTN_PLAY, mm.clk.running);
-    H->led(HB_BTN_REC, rec);
-    H->led(HB_BTN_SEQ, set.page >= PG_SEQ);
+    {
+        static const uint8_t PAGE_BTN[N_PAGES] = {HB_BTN_EDIT, HB_BTN_EDIT, HB_BTN_EDIT, HB_BTN_EDIT, HB_BTN_GLO,
+                                                  HB_BTN_ENV, HB_BTN_ENV, HB_BTN_LFO, HB_BTN_FX, HB_BTN_SEQ, HB_BTN_SEQ};
+        kk_leds(H, KK_B(HB_BTN_EDIT) | KK_B(HB_BTN_GLO) | KK_B(HB_BTN_ENV) | KK_B(HB_BTN_LFO) | KK_B(HB_BTN_FX) |
+                   KK_B(HB_BTN_SEQ) | KK_B(HB_BTN_PLAY) | KK_B(HB_BTN_REC) | KK_B(HB_BTN_ARP) | KK_B(HB_BTN_SAVE) |
+                   KK_B(HB_BTN_OCT_DOWN) | KK_B(HB_BTN_OCT_UP),
+                KK_B(PAGE_BTN[set.page]) | (mm.clk.running ? KK_B(HB_BTN_PLAY) : 0u) | (rec ? KK_B(HB_BTN_REC) : 0u),
+                mm.gate ? kk_key_bit((mm.target_q16 + 0x8000) >> 16, 41 + 12 * (int32_t)set.oct) : 0u);
+    }
 }
 
 /* ---- the panel */
