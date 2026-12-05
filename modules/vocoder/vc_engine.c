@@ -264,12 +264,15 @@ static void tts_join(uint32_t a, uint32_t b, tts_f_t *l, uint32_t *nl, tts_f_t *
         }
     }
 }
+typedef char vc_tts_j_fits[VC_TTS_J <= 8 ? 1 : -1];   /* (vc_load_tts's jl, jr: 8 frames a side) */
+/* In a pack this runs inside the render (a song's CC 75 or program change reaches the part there): bounded, at most
+ * VC_TTS_MAX sounds' frames (~0.1 ms on the FM-1, counted in the pack's render time), ~2 KB of stack */
 static uint32_t vc_load_tts(vc_t *v, const char *t)
 {
     uint8_t ph[VC_TTS_MAX + 2], st[VC_TTS_MAX + 2];
     uint16_t len[VC_TTS_MAX + 2];               /* each sound's frames */
     uint32_t n = 1, i, last = 0;
-    tts_f_t jl[2][8], jr[2][8], sil;
+    tts_f_t jl[2][8], jr[2][8], sil;            /* (a join's frames a side: at most VC_TTS_J, kept or blended) */
     uint32_t nl[2], nr[2];
     ph[0] = VC_TTS_N; st[0] = 0;                /* silence before */
     for (t++; *t && n <= VC_TTS_MAX; t++) {     /* (past the '~') */
@@ -290,6 +293,7 @@ static uint32_t vc_load_tts(vc_t *v, const char *t)
         /* ms / 2 x 2 x f / 256, at 11025 / 128 frames a second */
         len[i] = (uint16_t)((VC_TTS_DUR[ph[i]] * 2u * f * 11025u / 256u + 64000u) / 128000u);
     }
+    v->n_seq = 0;                               /* first: a say pending can't start the old phrase's sounds */
     v->speaking = 0;                            /* (the render reads the frames only while speaking) */
     v->lpc = 0;
     tts_n = 0;
@@ -328,7 +332,6 @@ static uint32_t vc_load_tts(vc_t *v, const char *t)
     for (i = 0; i < 4u; i++) tts_put(v, &sil);
     v->lpc_hop = VC_TTS_HOP;
     v->lpc = tts_n;
-    v->n_seq = 0;
     return n - 2u;
 }
 static int32_t log2_8(uint64_t x)                /* log2 in eighths (x > 0) */
@@ -455,7 +458,7 @@ static void lpc_start(vc_t *v)
 KK_IN int32_t lpc_tick(vc_t *v, int32_t x)
 {
     int32_t f, i;
-    if (v->speaking) {
+    if (v->speaking && v->lpc_len) {            /* (lpc_len 0: frames set but not started) */
         if ((v->lpc_t & 31) == 0) {             /* the coefficients, eight steps a frame */
             int32_t fr = (int32_t)(((uint32_t)v->lpc_t << 15) / (uint32_t)v->lpc_len);   /* Q15 */
             for (i = 0; i < VC_LPC_K; i++) v->lk[i] = v->lk0[i] + ((v->lk1[i] - v->lk0[i]) * fr >> 15);

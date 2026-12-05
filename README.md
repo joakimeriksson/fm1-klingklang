@@ -226,4 +226,6 @@ and the halved rate halves its cost.
 ## Licence
 
 GPL-3.0-only (`LICENSE`), as fm1-dock. `modules/lib/kk_dsp.h` carries the exp2 table, soft clip, PolyBLEP and
-analog envelope of fm1-dock's ARP 2600 module, by the same author.
+analog envelope of fm1-dock's ARP 2600 module, by the same author. The VOCODER's English speaker (`vc_tts.h`) is
+measured from speech by Kokoro-82M (hexgrad, Apache-2.0; `tools/tts_corpus.py`), and `tools/tts_text.py` spells
+words with the CMU Pronouncing Dictionary (cmudict, BSD-2-Clause).
