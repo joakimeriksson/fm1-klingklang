@@ -148,6 +148,25 @@ static void kk_keys(const hb_host_t *H, int32_t y, int32_t y_end, const kk_key_t
         x += w + 12;
     }
 }
+/* the panel's lights: each button that does something here glows (the host's dim light: what can be pressed), those
+ * in btn_lit lit (the page shown, PLAY running, ...); a note key glows while its note sounds (keys: bit k, key k), from
+ * the keys, a sequence or a song alike. SEL and HOME are the host's. Set again every draw: in a pack another part (or
+ * the tracker) had them before */
+#define KK_B(b) (1u << (b))
+static void kk_leds(const hb_host_t *H, uint32_t btn_use, uint32_t btn_lit, uint32_t keys)
+{
+    uint32_t i;
+    for (i = 0; i < 14u; i++)
+        if (i != HB_BTN_SEL && i != HB_BTN_HOME)
+            H->led(i, btn_lit >> i & 1u ? 1u : btn_use >> i & 1u ? 2u : 0u);
+    for (i = 0; i < 27u; i++)
+        H->led(HB_LED_KEY(i), keys >> i & 1u ? 2u : 0u);
+}
+/* the key a note sounds on (bit k of the 27), base the first key's note; 0: off the keys */
+static uint32_t kk_key_bit(int32_t note, int32_t base)
+{
+    return note >= base && note < base + 27 ? 1u << (note - base) : 0u;
+}
 static uint32_t kk_clamp(int32_t v, int32_t lo, int32_t hi) { return (uint32_t)(v < lo ? lo : v > hi ? hi : v); }
 static uint32_t kk_wrap(int32_t v, int32_t n) { return (uint32_t)(((v % n) + n) % n); }
 

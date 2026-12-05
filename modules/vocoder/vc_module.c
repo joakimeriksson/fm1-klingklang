@@ -11,6 +11,9 @@
  *   GLO           VOCODER: shift (the carrier's bands against the voice's), release, sibilance, emphasis
  *   ENV           CARRIER: wave, sub-octave, attack, release
  *   FX            OUTPUT: volume, the speaker dry, loop, keys (RETRIG / FREE / CUE)
+ *   LFO           VOICE: MODE VOCODER (the voice onto the carrier by the twenty bands) or LPC (by the recording's
+ *                 own filter, LPC-10 as the talking toys of 1978: no bands); SOURCE RECORD (a built-in phrase's
+ *                 recording, vc_lpc.h, tools/lpc_encode.py) or PHONEME (the speaker). A song's words: the speaker
  *   OCT- / OCT+   the keys' octave; SAVE: the patch into a USER slot; ARP: all notes off
  * MIDI: notes play the carrier, PC the patch, CC 74 the shift, CC 75 the phrase (127: a song's next line, 126: back
  * to its first), CC 76 KEYS (0 RETRIG, 64 FREE, 127 CUE), CC 77 the speed,
@@ -24,8 +27,12 @@
 #include "vc_presets.h"
 
 #define N_USER 4
-#define SET_MAGIC 0x33435654u                   /* "TVC3": the engine of version 2 (older knobs dropped) */
-#define BANK_MAGIC 0x43435654u
+#define SET_MAGIC 0x34435654u                   /* "TVC4": with VOICE (version 4) */
+#define BANK_MAGIC 0x44435654u
+#define SET_MAGIC3 0x33435654u                  /* version 3's, a patch without VOICE: taken over */
+#define BANK_MAGIC3 0x43435654u
+#define N_PATCHES3 6u                           /* (its presets: the USER slots came after six) */
+typedef struct { uint8_t b[16]; char name[12]; } vc_patch3_t;
 
 static const hb_host_t *H;
 static vc_t vc;
@@ -35,8 +42,10 @@ static uint32_t drawn_page = ~0u, t_save, dirty, loaded_phrase = ~0u, held_keys,
 static uint32_t drawn_vals[4] = {~0u, ~0u, ~0u, ~0u};
 static int32_t drawn_bar[VC_BANDS];
 
-enum { PG_SPEAK, PG_VOC, PG_CAR, PG_OUT, N_PAGES };
+enum { PG_SPEAK, PG_VOC, PG_CAR, PG_OUT, PG_VOICE, N_PAGES };
 static const char *const WAVE_N[] = {"SAW", "PULSE", "BOTH"};
+static const char *const MODE_N[] = {"VOCODER", "LPC"};
+static const char *const SRC_N[] = {"RECORD", "PHONEME"};
 static const char *const KEYS_N[] = {"RETRIG", "FREE", "CUE"};
 static const char *const BANDS[] = {""};
 #define P(f) KK_OFF(vc_patch_t, f)
@@ -49,14 +58,25 @@ static const kk_prm_t PRM[N_PAGES][4] = {
       {"ATTACK", P(attack), 0, 100, KK_TIME, 0, 0}, {"RELEASE", P(rel), 0, 100, KK_TIME, 0, 0} },
     { {"VOLUME", P(volume), 0, 100, KK_NUM, 0, 0}, {"DRY", P(dry), 0, 100, KK_NUM, 0, 0},
       {"LOOP", P(loop), 0, 1, KK_ONOFF, 0, 0}, {"KEYS", P(free), 0, 2, KK_NAMES, KEYS_N, 0} },
+    { {"MODE", P(mode), 0, 1, KK_NAMES, MODE_N, 0}, {"SOURCE", P(src), 0, 1, KK_NAMES, SRC_N, 0},
+      {0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0} },
 };
 #undef P
 static const kk_key_t KEYS[] = {{HB_BTN_EDIT, "SPEAK"}, {HB_BTN_GLO, "BANDS"}, {HB_BTN_ENV, "CARRIER"},
-    {HB_BTN_FX, "OUT"}, {HB_BTN_PLAY, "SAY"}};   /* the pages' order first */
+    {HB_BTN_FX, "OUT"}, {HB_BTN_LFO, "VOICE"}, {HB_BTN_PLAY, "SAY"}};   /* the pages' order first */
 #define N_KEYS (sizeof KEYS / sizeof KEYS[0])
-static const char *const PAGE_N[N_PAGES] = {"SPEAKER", "VOCODER VSM", "CARRIER", "OUTPUT"};
+static const char *const PAGE_N[N_PAGES] = {"SPEAKER", "VOCODER VSM", "CARRIER", "OUTPUT", "VOICE"};
 
 static void touched(void) { dirty = 1; t_save = H->ms(); }
+static void patch3(vc_patch_t *d, const vc_patch3_t *o)   /* version 3's patch: the same, VOICE as it was */
+{
+    uint32_t i;
+    uint8_t *w = (uint8_t *)d;
+    for (i = 0; i < sizeof *o; i++) w[i] = ((const uint8_t *)o)[i];
+    d->mode = VC_MODE_VOC;
+    d->src = VC_SRC_SPEAKER;
+    d->spare[0] = d->spare[1] = 0;
+}
 /* A song's words (HB_F_DATA): a pack hands them over when its song loads, a computer may too. data() takes
  * 'w' (all cleared) and 'W' [index 0..23] [phoneme text, NUL-terminated]; they are phrases 64..87 (CC 75, ALGORITHM)
  * while they are here, in RAM only */
@@ -71,9 +91,15 @@ static void phrase_in(void)
 {
     uint32_t key;
     if (!is_word(set.p.phrase) && set.p.phrase >= VC_N_PHRASES) set.p.phrase = 0;
-    key = set.p.phrase | words_gen << 8;
+    key = set.p.phrase | (uint32_t)(set.p.src & 1u) << 7 | words_gen << 8;
     if (loaded_phrase == key) return;
-    vc_load_phrase(&vc, is_word(set.p.phrase) ? words[set.p.phrase - VC_WORD0] : VC_PHRASES[set.p.phrase].text);
+    {
+        const char *t = is_word(set.p.phrase) ? words[set.p.phrase - VC_WORD0] : VC_PHRASES[set.p.phrase].text;
+        vc_load_phrase(&vc, t);                 /* (English, '~': the English speaker's frames) */
+        /* a built-in phrase's recording (SOURCE RECORD), where it has one; a song's words: the speaker */
+        if (t[0] != '~')
+            vc_load_lpc(&vc, !is_word(set.p.phrase) && set.p.src == VC_SRC_REC ? VC_PHRASES[set.p.phrase].name : 0);
+    }
     loaded_phrase = key;
 }
 static uint32_t next_phrase(uint32_t ph, int32_t step)   /* ALGORITHM: the built-in phrases, then the song's words */
@@ -124,20 +150,30 @@ static void load_patch(uint32_t i)
 }
 
 /* ---- the screen */
+#define LPC_METER0 (5 * 8)                      /* the LPC meter's floor: 30 dB under an amplitude of one */
 static void draw_meter(void)
 {
-    uint32_t b;
-    int32_t y0 = 140, h = 50;
+    uint32_t b, lpcm = vc.lpc && set.p.mode == VC_MODE_LPC;
+    int32_t y0 = 140, h = 50, lv[VC_BANDS];
+    if (lpcm) vc_lpc_levels(&vc, lv);           /* LPC: no bands run; the filter's shape at their centres */
     for (b = 0; b < VC_BANDS; b++) {
         int32_t e = vc.meter[b] >> 12, bar = 0;    /* Q24 -> Q12 */
         /* a log scale: 6 dB a step of 5 pixels, 10 steps */
-        while (e > 8 && bar < h) { e >>= 1; bar += 5; }
+        if (lpcm) bar = kk_clamp((lv[b] + LPC_METER0) * 5 / 8, 0, h);
+        else while (e > 8 && bar < h) { e >>= 1; bar += 5; }
         if (bar > h) bar = h;
         if (bar == drawn_bar[b]) continue;
         drawn_bar[b] = bar;
         H->fill(4 + (int32_t)b * 11, y0, 9, h - bar, KK_DIM);
         H->fill(4 + (int32_t)b * 11, y0 + h - bar, 9, bar, b == 0 || b == VC_BANDS - 1 ? KK_GREY : KK_RED);
     }
+}
+static uint32_t sounding(void)                  /* the keys of the carrier's notes */
+{
+    uint32_t i, k = 0;
+    for (i = 0; i < VC_VOICES; i++)
+        if (vc.v[i].gate) k |= kk_key_bit(vc.v[i].note, 41 + 12 * (int32_t)set.oct);
+    return k;
 }
 static void draw(uint32_t full)
 {
@@ -167,7 +203,13 @@ static void draw(uint32_t full)
         H->save(&set, sizeof set);
         dirty = 0;
     }
-    H->led(HB_BTN_PLAY, speak);
+    {
+        static const uint8_t PAGE_BTN[] = {[PG_SPEAK] = HB_BTN_EDIT, [PG_VOC] = HB_BTN_GLO, [PG_CAR] = HB_BTN_ENV,
+                                           [PG_OUT] = HB_BTN_FX, [PG_VOICE] = HB_BTN_LFO};
+        kk_leds(H, KK_B(HB_BTN_EDIT) | KK_B(HB_BTN_GLO) | KK_B(HB_BTN_ENV) | KK_B(HB_BTN_FX) | KK_B(HB_BTN_LFO) |
+                   KK_B(HB_BTN_PLAY) | KK_B(HB_BTN_ARP) | KK_B(HB_BTN_SAVE) | KK_B(HB_BTN_OCT_DOWN) | KK_B(HB_BTN_OCT_UP),
+                KK_B(PAGE_BTN[set.page]) | (speak ? KK_B(HB_BTN_PLAY) : 0u), sounding());
+    }
 }
 
 /* ---- the panel */
@@ -212,6 +254,7 @@ static void ui(uint32_t ev, int32_t arg)
         case HB_BTN_GLO: set.page = PG_VOC; touched(); break;
         case HB_BTN_ENV: set.page = PG_CAR; touched(); break;
         case HB_BTN_FX: set.page = PG_OUT; touched(); break;
+        case HB_BTN_LFO: set.page = PG_VOICE; touched(); break;
         case HB_BTN_PLAY: if (vc.speaking) vc_hush(&vc); else vc_say(&vc); break;
         case HB_BTN_ARP: vc_all_off(&vc); held_keys = 0; break;
         case HB_BTN_SAVE: {
@@ -302,15 +345,25 @@ static int init(const hb_host_t *h)
     hb_play_entry(H, key_play);                 /* PLAY's arpeggio and steps play as the keys do */
     vc_init(&vc);
     if (H->bank_load(&bank, sizeof bank) || bank.magic != BANK_MAGIC) {
+        struct { uint32_t magic; vc_patch3_t p[N_USER]; } b3;
+        uint32_t ok3 = !H->bank_load(&b3, sizeof b3) && b3.magic == BANK_MAGIC3;
         for (i = 0; i < N_USER; i++) bank.p[i] = VC_PATCHES[0];
+        if (ok3) for (i = 0; i < N_USER; i++) patch3(&bank.p[i], &b3.p[i]);   /* version 3's USER patches, kept */
         bank.magic = BANK_MAGIC;
     }
     if (H->load(&set, sizeof set) || set.magic != SET_MAGIC) {
+        struct { uint32_t magic; uint8_t patch, oct, page, spare; vc_patch3_t p; } s3;
+        if (!H->load(&s3, sizeof s3) && s3.magic == SET_MAGIC3) {
+            set.oct = s3.oct; set.page = s3.page;
+            set.patch = (uint8_t)(s3.patch < N_PATCHES3 ? s3.patch : s3.patch - N_PATCHES3 + VC_N_PATCHES);
+            patch3(&set.p, &s3.p);
+        } else {
+            set.oct = 1;
+            set.page = PG_SPEAK;
+            set.patch = 0;
+            set.p = VC_PATCHES[0];
+        }
         set.magic = SET_MAGIC;
-        set.oct = 1;
-        set.page = PG_SPEAK;
-        set.patch = 0;
-        set.p = VC_PATCHES[0];
     }
     if (set.page >= N_PAGES) set.page = PG_SPEAK;
     if (set.oct > 4u) set.oct = 1;

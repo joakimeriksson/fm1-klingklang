@@ -19,7 +19,13 @@
 
 #define VC_VOICES 4
 #define VC_PHRASE_MAX 64                         /* phonemes in a phrase */
+#define VC_LPC_K 10                              /* the LPC voice's order (vc_lpc.h, vc_tts.h) */
+#define VC_FR_MAX 640                            /* frames a phrase (the English speaker's at 11.6 ms: 7 s) */
+#define VC_TTS_MAX 96                            /* phonemes an English phrase */
+typedef struct { int16_t k[VC_LPC_K]; int32_t g; uint8_t vo, spare[3]; } vc_frame_t;   /* k Q15, gain Q16 */
 enum { VC_SAW, VC_PULSE, VC_BOTH };
+enum { VC_MODE_VOC, VC_MODE_LPC };              /* the voice onto the carrier by the twenty bands, or by its LPC filter */
+enum { VC_SRC_REC, VC_SRC_SPEAKER };             /* a built-in phrase: its recording (LPC frames), or the speaker's phonemes */
 
 typedef struct {                                /* four a page */
     uint8_t phrase, speed, drone, drone_on;     /* speed 0..100 (50 as written); drone: the carrier's note without keys */
@@ -28,6 +34,7 @@ typedef struct {                                /* four a page */
     uint8_t volume, dry, loop, free;            /* dry: the speaker itself into the output; loop: the phrase over and over;
                                                  * free: a key does not restart a phrase already speaking (0: RETRIG) */
     char name[12];
+    uint8_t mode, src, spare[2];                /* VOICE: VC_MODE_*, VC_SRC_* */
 } vc_patch_t;
 
 typedef struct {
@@ -78,14 +85,28 @@ typedef struct {
     int32_t k_cat, k_crel;
     vc_voice_t drone;
     uint8_t held;
+    /* the LPC voice: a recorded phrase's frames (vc_lpc.h), read at 11.025 kHz through a ten-stage lattice */
+    uint32_t lpc;                               /* the phrase's frames (0: the speaker's phonemes) */
+    uint32_t lpc_fi, lpc_hop;                   /* the frame now, a frame's samples (11 kHz) at SPEED 50 */
+    vc_frame_t fr[VC_FR_MAX];                   /* the frames: a recording's, or the English speaker's */
+    int32_t lpc_t, lpc_len;                     /* samples (11 kHz) into this frame, its length (SPEED) */
+    int32_t lk0[VC_LPC_K], lk1[VC_LPC_K], lk[VC_LPC_K];   /* Q15: this frame's k, the next's, now */
+    int32_t lg0, lg1, lg, lv1;                  /* the frames' gains and now (Q16), the next one voiced */
+    int32_t lb[VC_LPC_K + 1];                   /* the lattice, Q20 */
+    int32_t l_x, l_y, l_yp;                     /* the excitation's last sample, the output now and before */
     kk_dc_t dc;
     int32_t ch_vol;                             /* MIDI CC 7 (a song's balance), Q16: 100 the patch's own level */
 } vc_t;
 
 void vc_init(vc_t *v);
 void vc_set_patch(vc_t *v, const vc_patch_t *p);
-/* a phrase as text (phoneme codes, vc_phrases.h) into the speaker; main loop. Returns phonemes parsed */
+/* a phrase as text into the speaker; main loop. Returns phonemes parsed. The phoneme codes (VC_CODES) to the formant
+ * speaker; '~' and vc_tts.h's codes to the English speaker (its frames, then said as a recording is) */
 uint32_t vc_load_phrase(vc_t *v, const char *text);
+/* a recorded phrase by its name (vc_lpc.h) as the voice, or 0: the speaker's phonemes; main loop. 1: found */
+uint32_t vc_load_lpc(vc_t *v, const char *name);
+/* the LPC voice's shape now, for the screen (main loop): each band's amplitude, log2 in eighths (0: 1.0) */
+void vc_lpc_levels(const vc_t *v, int32_t *lv);
 void vc_say(vc_t *v);                           /* from the phrase's start */
 /* an external voice: one band's level 0..127 (MIDI channel 16 poly aftertouch, note = band 0..19), from a
  * computer or phone that analyses a microphone (tools/voice2midi.py); main loop */

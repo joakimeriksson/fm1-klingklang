@@ -2,13 +2,15 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Songs for the KLINGKLANG pack's tracker (fm1-dock modules/lib/pack.c), as .hbk files for `dock.py bank-put`.
 
-  python3 tools/song.py [--song maschinen-zeit | automat | satellit] [-o build/klingklang-song.hbk]
+  uv run --with cmudict tools/song.py [--song maschinen-zeit | automat | satellit] [-o build/klingklang-song.hbk]
   uv run --with python-rtmidi ../fm1-dock/tools/dock.py bank-put songs/automat.hbk KLINGKLANG
 
 The tracker's four tracks play the pack's first four parts: MINIMOOG (1), VOCODER (2), POLYMOOG (3), ROBODRUMS (10).
 In MASCHINEN-ZEIT its PLAY also starts MINIMOOG's and ROBODRUMS' own sequencers on the tracker's clock: the bass line
-and the drum pattern come from them, a note on the MINIMOOG track transposing the bass line (note - 48), and a
-VOCODER cell sets a built-in phrase with CC 75 and sings it on the cell's chord. AUTOMAT and SATELLIT (PKS2) play
+and the drum pattern come from them, a note on the MINIMOOG track transposing the bass line (note - 48), and the
+VOCODER, in LPC mode (a program change in the first row), sings the song's English words (PKS2, the English speaker:
+a word starting with '~') with CC 75, each on its cell's chord, the mix set so the voice sits above the band.
+AUTOMAT and SATELLIT (PKS2) play
 everything from the tracker (CC 80 0 stops the parts' own sequencers in the first row), change the MINIMOOG's and
 POLYMOOG's patches as they go (a program change before a row's note), set the POLYMOOG's echo, and carry their words:
 the VOCODER in CUE mode says each line where the song says so (Band).
@@ -64,8 +66,20 @@ LEX = {
 }
 
 
-def words(line):
-    """a lyric line ("ICH BIN EIN AUTOMAT") as the VOCODER's phrase: its words' phonemes, a short pause between"""
+# English words CMUdict lacks, in the English speaker's code (tools/tts_text.py)
+EN_LEX = {"KLING": "klI1a", "KLANG": "klA1a"}
+
+
+def words(line, english=False):
+    """a lyric line as the VOCODER's phrase. German ("ICH BIN EIN AUTOMAT"): its words' phonemes (LEX) for the
+    phoneme speaker, a short pause between. English ("I AM A MACHINE"): the English speaker's code ('~' ...,
+    tools/tts_text.py, CMUdict's words and EN_LEX's)"""
+    if english:
+        import tts_text
+        text = "~" + " ".join(EN_LEX[w] if w in EN_LEX else tts_text.code(w)[1:] for w in line.upper().split())
+        if len(text) >= WORD_LEN:
+            raise SystemExit(f"song.py: {line!r} is {len(text)} characters as code, {WORD_LEN - 1} at most: split it")
+        return text
     try:
         text = " _ ".join(LEX[w] for w in line.upper().split()) + " ,"
     except KeyError as e:
@@ -76,8 +90,8 @@ def words(line):
 
 
 class Song:
-    def __init__(self, bpm, pks2=False):
-        self.bpm, self.order, self.pks2, self.lyrics = bpm, [], pks2, []
+    def __init__(self, bpm, pks2=False, english=False):
+        self.bpm, self.order, self.pks2, self.lyrics, self.english = bpm, [], pks2, [], english
         n = PKS2_PATS if pks2 else T_PATS
         self.lens = [16] * n
         self.c = [[[None] * 4 for _ in range(T_ROWS)] for _ in range(n)]
@@ -87,7 +101,7 @@ class Song:
         if line not in self.lyrics:
             if len(self.lyrics) == PKS2_WORDS:
                 raise SystemExit(f"song.py: more than {PKS2_WORDS} lyric lines")
-            words(line)
+            words(line, self.english)
             self.lyrics.append(line)
         return 64 + self.lyrics.index(line)
 
@@ -101,7 +115,11 @@ class Song:
         if pm:
             self.cell(p, row, PM, ch["pm"], pm_vel)
         if voc:
-            self.cell(p, row, VC, ch["vc"], 110, (75, PH[phrase]) if phrase else None)
+            self.cell(p, row, VC, ch["vc"], 110, (75, self.say(phrase)) if phrase else None)
+
+    def say(self, phrase):
+        """CC 75's value for a phrase: a song word in an English song, else the built-in phrase"""
+        return self.word(phrase) if self.english else PH[phrase]
 
     def bytes(self):
         if self.pks2:
@@ -145,38 +163,45 @@ class Song:
         out += bytes(self.lens) + bytes(self.order + [0] * (PKS2_ORDER - len(self.order)))
         out += self.cells()
         for i in range(PKS2_WORDS):
-            out += words(self.lyrics[i]).encode().ljust(WORD_LEN, b"\0") if i < len(self.lyrics) else bytes(WORD_LEN)
+            out += words(self.lyrics[i], self.english).encode().ljust(WORD_LEN, b"\0") if i < len(self.lyrics) else bytes(WORD_LEN)
         assert len(out) == 7448, len(out)
         return bytes(out)
 
 
+LPC_MIX = {MM: 60, VC: 127, PM: 55, RD: 65}     # MASCHINEN-ZEIT's balance: the English voice over the band
+LPC_ROBOT = 6                                   # the VOCODER's preset (vc_presets.h): LPC mode, the clearest words
+
+
 def maschinen_zeit():
-    s = Song(112)
+    """MASCHINEN-ZEIT, in English: the VOCODER in LPC ROBOT sings its words with the English speaker (vc_tts.h)"""
+    s = Song(112, pks2=True, english=True)
     # POLYMOOG over the VOCODER: an octave and more above its low carrier chords, velocity 65..90, its patch set in
     # each section's first row (the pack sends the program change before the row's notes)
-    # 0: the intro, the bass line and the drums; the voice says the name on Dm; a soft VOX FLOAT pad under it
+    # 0: the intro, the bass line and the drums; the VOCODER to LPC ROBOT, then the name on Dm, a 16th late; a soft
+    # VOX FLOAT pad under it
     s.cell(0, 0, MM, (48,))
-    s.cell(0, 0, VC, CH["Dm"]["vc"], 110, (75, PH["KLING KLANG"]))
+    s.cell(0, 0, VC, (), cc=(T_PC, LPC_ROBOT))
+    s.cell(0, 1, VC, CH["Dm"]["vc"], 110, (75, s.say("KLING KLANG")))
     s.cell(0, 0, PM, (62, 65, 69), 62, pc("VOX FLOAT"))
     s.cell(0, 12, VC, off=True)
-    balance(s, 0)                               # (the balance: CC 7, the voice forward)
-    # 1: verse, Dm: SYN VIOLIN held the whole pattern; MASCHINE, then COMPUTER
+    balance(s, 0, LPC_MIX)                      # (the balance: CC 7, the voice on top)
+    # 1: verse, Dm: SYN VIOLIN held the whole pattern; MACHINE, then COMPUTER
     s.cell(1, 0, MM, (48,))
     s.cell(1, 0, PM, (62, 65, 69), 75, pc("SYN VIOLIN"))
-    s.cell(1, 0, VC, CH["Dm"]["vc"], 110, (75, PH["MASCHINE"]))
+    s.cell(1, 0, VC, CH["Dm"]["vc"], 110, (75, s.say("MACHINE")))
     s.cell(1, 7, VC, off=True)
-    s.cell(1, 8, VC, CH["Dm"]["vc"], 110, (75, PH["COMPUTER"]))
+    s.cell(1, 8, VC, CH["Dm"]["vc"], 110, (75, s.say("COMPUTER")))
     s.cell(1, 15, VC, off=True)
-    # 2: verse, Bb then C, half a pattern each: ROBOTER, ELEKTRONIK; the violin climbs to the top note
+    # 2: verse, Bb then C, half a pattern each: ROBOTS, ELECTRONIC; the violin climbs to the top note
     s.cell(2, 0, PM, (58, 62, 65), 75, pc("SYN VIOLIN"))
-    s.chord(2, 0, "Bb", phrase="ROBOTER", pm=False)
+    s.chord(2, 0, "Bb", phrase="ROBOTS", pm=False)
     s.cell(2, 7, VC, off=True)
     s.cell(2, 8, PM, (60, 64, 67), 80)
-    s.chord(2, 8, "C", phrase="ELEKTRONIK", pm=False)
+    s.chord(2, 8, "C", phrase="ELECTRONIC", pm=False)
     # 3: the hook, Dm: I AM A MACHINE; BRASS stabs on the off-beats, each cut short
     s.cell(3, 0, MM, (48,))
     s.cell(3, 0, PM, off=True, cc=pc("BRASS"))
-    s.cell(3, 0, VC, CH["Dm"]["vc"], 110, (75, PH["I AM A MACHINE"]))
+    s.cell(3, 0, VC, CH["Dm"]["vc"], 110, (75, s.say("I AM A MACHINE")))
     for r, ch in ((2, (65, 69, 74)), (6, (65, 69, 74)), (10, (67, 70, 74)), (14, (64, 69, 73))):
         s.cell(3, r, PM, ch, 88)
         s.cell(3, r + 1, PM, off=True)
@@ -188,16 +213,16 @@ def maschinen_zeit():
     s.cell(4, 8, PM, (61, 64, 69), 85)
     s.chord(4, 8, "A", phrase="ROBOT", pm=False)
     s.cell(4, 15, VC, off=True)
-    # 5: the break: VIBES arpeggiate Dm in eighths while the voice counts
+    # 5: the break: VIBES arpeggiate Dm in eighths while the voice counts: ONE TWO THREE FOUR
     s.cell(5, 0, MM, (48,))
-    s.cell(5, 0, VC, CH["Dm"]["vc"], 110, (75, PH["EINS ZWEI"]))
+    s.cell(5, 0, VC, CH["Dm"]["vc"], 110, (75, s.say("ONE TWO THREE FOUR")))
     for i, n in enumerate((62, 65, 69, 74, 69, 65, 62, 65)):
         s.cell(5, 2 * i, PM, (n,), 80, pc("VIBES") if i == 0 else None)
     s.cell(5, 15, VC, off=True)
-    # 6: the end: VOX FLOAT on Dm, ACHTUNG, then everything lets go
+    # 6: the end: VOX FLOAT on Dm, ATTENTION, then everything lets go
     s.cell(6, 0, MM, (48,))
     s.cell(6, 0, PM, (62, 65, 69), 70, pc("VOX FLOAT"))
-    s.cell(6, 0, VC, CH["Dm"]["vc"], 110, (75, PH["ACHTUNG"]))
+    s.cell(6, 0, VC, CH["Dm"]["vc"], 110, (75, s.say("ATTENTION")))
     s.cell(6, 8, VC, off=True)
     s.cell(6, 12, PM, off=True)
     s.order = [0, 0, 1, 2, 1, 2, 3, 4, 5, 1, 2, 3, 4, 3, 6]
