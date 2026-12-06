@@ -79,11 +79,19 @@ static void patch3(vc_patch_t *d, const vc_patch3_t *o)   /* version 3's patch: 
 }
 /* A song's words (HB_F_DATA): a pack hands them over when its song loads, a computer may too. data() takes
  * 'w' (all cleared) and 'W' [index 0..23] [phoneme text, NUL-terminated]; they are phrases 64..87 (CC 75, ALGORITHM)
- * while they are here, in RAM only */
+ * while they are here, in RAM only. 'T' [index] [the words as written]: what the screen shows while it says them
+ * (else SONG WORD and its number); VC_WORD_TEXT 0 builds without them (576 bytes less) */
 #define VC_WORDS 24u
 #define VC_WORD_LEN 48u
 #define VC_WORD0 64u
+#ifndef VC_WORD_TEXT
+#define VC_WORD_TEXT 1
+#endif
+#define VC_TEXT_LEN 24u
 static char words[VC_WORDS][VC_WORD_LEN];
+#if VC_WORD_TEXT
+static char texts[VC_WORDS][VC_TEXT_LEN];
+#endif
 static uint32_t words_gen;
 static uint32_t line_at;                        /* the song's next line (CC 75 127): its words in order */
 static uint32_t is_word(uint32_t ph) { return ph >= VC_WORD0 && ph < VC_WORD0 + VC_WORDS && words[ph - VC_WORD0][0]; }
@@ -117,6 +125,9 @@ static const char *phrase_name(void)
     static char nm[16];
     char *p;
     if (!is_word(set.p.phrase)) return VC_PHRASES[set.p.phrase < VC_N_PHRASES ? set.p.phrase : 0].name;
+#if VC_WORD_TEXT
+    if (texts[set.p.phrase - VC_WORD0][0]) return texts[set.p.phrase - VC_WORD0];   /* (as the song writes it) */
+#endif
     p = kk_put_s(nm, "SONG WORD ");
     kk_put_u(p, set.p.phrase - VC_WORD0 + 1u);
     return nm;
@@ -126,12 +137,24 @@ static int data(const uint8_t *p, uint32_t n)
     uint32_t i, k;
     if (n >= 1u && p[0] == 'w') {
         for (i = 0; i < VC_WORDS; i++) words[i][0] = 0;
+#if VC_WORD_TEXT
+        for (i = 0; i < VC_WORDS; i++) texts[i][0] = 0;
+#endif
         line_at = 0;
     } else if (n >= 3u && p[0] == 'W' && p[1] < VC_WORDS) {
         char *w = words[p[1]];
         for (i = 2, k = 0; i < n && p[i] && k + 1u < VC_WORD_LEN; i++)
             if (p[i] >= 32u && p[i] < 127u) w[k++] = (char)p[i];
         w[k] = 0;
+#if VC_WORD_TEXT
+    } else if (n >= 3u && p[0] == 'T' && p[1] < VC_WORDS) {
+        char *w = texts[p[1]];
+        for (i = 2, k = 0; i < n && p[i] && k + 1u < VC_TEXT_LEN; i++)
+            if (p[i] >= 32u && p[i] < 127u) w[k++] = (char)p[i];
+        w[k] = 0;
+        drawn_speak = ~0u;                      /* (shown at once, if it is the phrase) */
+        return 0;
+#endif
     } else {
         return 1;
     }

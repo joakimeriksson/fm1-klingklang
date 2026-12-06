@@ -304,13 +304,14 @@ int main(int argc, char **argv)
         else if (!strcmp(cmd, "pc")) { if (m->midi) m->midi(0xC0, a, 0); }
         else if (!strcmp(cmd, "rt")) { if (m->midi) m->midi(a, 0, 0); }
         else if (!strcmp(cmd, "play")) { if (play_fn) play_fn(a, got > 3 ? b : 100u); }
-        else if (!strcmp(cmd, "wd") && (m->flags & HB_F_DATA)) {   /* the text: the rest of the line after IDX */
+        else if ((!strcmp(cmd, "wd") || !strcmp(cmd, "wt")) && (m->flags & HB_F_DATA)) {   /* the text: the rest of
+                                                 * the line after IDX; wd a song word ('W'), wt it as written ('T') */
             uint8_t pl[HB_DATA_MAX];
             uint32_t n = 0;
-            const char *t = strstr(line, "wd");
+            const char *t = strstr(line, cmd);
             t += 2; while (*t == ' ') t++; while (*t && *t != ' ') t++; while (*t == ' ') t++;
             if (a == 255u) { pl[n++] = 'w'; }
-            else { pl[n++] = 'W'; pl[n++] = (uint8_t)a; while (*t && *t != '\n' && n + 1u < sizeof pl) pl[n++] = (uint8_t)*t++; pl[n++] = 0; }
+            else { pl[n++] = cmd[1] == 't' ? 'T' : 'W'; pl[n++] = (uint8_t)a; while (*t && *t != '\n' && n + 1u < sizeof pl) pl[n++] = (uint8_t)*t++; pl[n++] = 0; }
             printf("data %c%s: %d\n", pl[0], a == 255u ? "" : " ", m->data(pl, n));
         }
         else if (!strcmp(cmd, "clk")) { clk_every = a ? 44100.0 * 60.0 / (a * 24.0) : 0; clk_next = frames; }
