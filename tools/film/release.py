@@ -209,7 +209,7 @@ OUTRO = ["KLINGKLANG", "on fm1-dock's page: joakimeriksson.github.io/fm1-dock",
          "with MASCHINEN-ZEIT, AUTOMAT and SATELLIT to load", "github.com/joakimeriksson/fm1-klingklang"]
 GET_IT = ["GET IT", [
     "fm1-dock's page:  joakimeriksson.github.io/fm1-dock   (Chrome or Edge, the unit on USB)",
-    "fm1-dock's firmware from main (210526c or later), then deploy KLINGKLANG",
+    "fm1-dock's firmware from main (210526c or later), then deploy KLINGKLANG 0.3.0",
     "a song:  [Presets]  Restore from a file… › maschinen-zeit.hbk, automat.hbk or satellit.hbk",
     "another module, then KLINGKLANG again (it reads its song when it starts); the EFFECT off",
     "[SEL] ×4    [GLO]    [PLAY]        on an SMK-37:  [SCALE] ×4    [GLOBE]    [SEQ PLAY]"]]
@@ -217,7 +217,7 @@ GET_IT = ["GET IT", [
 PAGES = [  # the tour's pages: from, to (the units' seconds), name, the line, the next page
     (20.0, 30.0, "MIX", "a level for each part: MINIMOOG on channel 1, VOCODER 2, POLYMOOG 3, ROBODRUMS 10", "MINIMOOG"),
     (30.0, 40.0, "MINIMOOG", "three oscillators, the 24 dB ladder, a ring modulator, the Synthanorma step sequencer on the bass", "VOCODER"),
-    (40.0, 50.0, "VOCODER", "twenty bands after the Sennheiser VSM 201, and an English speaker singing the song's own words in its LPC mode", "POLYMOOG"),
+    (40.0, 50.0, "VOCODER", "twenty bands after the Sennheiser VSM 201, and an English speaker: it sings the song's words, shown on its screen", "POLYMOOG"),
     (50.0, 60.0, "POLYMOOG", "every key its own voice: strings, vox, brass, vibes, an Orchestron choir, a tape echo", "ROBODRUMS"),
     (60.0, 70.0, "ROBODRUMS", "nine struck voices from kick to clave, eight patterns, four kits", "the tracker"),
     (70.0, 76.0, "THE TRACKER", "back on the song", None),
