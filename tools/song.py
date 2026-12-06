@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Songs for the KLINGKLANG pack's tracker (fm1-dock modules/lib/pack.c), as .hbk files for `dock.py bank-put`.
 
-  uv run --with cmudict tools/song.py [--song maschinen-zeit | automat | satellit] [-o build/klingklang-song.hbk]
+  uv run --with cmudict tools/song.py [--no-text] [--song maschinen-zeit | automat | satellit] [-o build/klingklang-song.hbk]
   uv run --with python-rtmidi ../fm1-dock/tools/dock.py bank-put songs/automat.hbk KLINGKLANG
 
 The tracker's four tracks play the pack's first four parts: MINIMOOG (1), VOCODER (2), POLYMOOG (3), ROBODRUMS (10).
@@ -49,6 +49,7 @@ CH = {
 # PKS2 (fm1-dock's pack.c from its "longer songs and words" change): 16 patterns, 128 places, and up to 24 words
 # that the pack hands to one part (data() 'W'), here the VOCODER, part 1; CC 75 64 + i picks word i
 PKS2, PKS2_PATS, PKS2_ORDER, PKS2_WORDS, WORD_LEN, VOCODER_PART = 0x32534B50, 16, 128, 24, 48, 1
+TEXT_LEN = 24                                   # a word as written (for the VOCODER's screen; after the words, optional)
 
 # the words, in the VOCODER's phoneme codes (vc_engine.c VC_CODES: no TH, so T or D; English v as V, ch as T SH):
 # a lyric line in plain words becomes its phrase (words()); a word that is not here is an error, so add it here
@@ -121,9 +122,9 @@ class Song:
         """CC 75's value for a phrase: a song word in an English song, else the built-in phrase"""
         return self.word(phrase) if self.english else PH[phrase]
 
-    def bytes(self):
+    def bytes(self, text=True):
         if self.pks2:
-            return self.bytes2()
+            return self.bytes2(text)
         out = bytearray(struct.pack("<IBB2x", MAGIC, self.bpm, len(self.order)))
         out += bytes(self.lens) + bytes(self.order + [0] * (T_ORDER - len(self.order)))
         for p in range(T_PATS):
@@ -155,8 +156,9 @@ class Song:
                     out += bytes(n + [vel if not off and notes else 0, fxc, fxv])
         return out
 
-    def bytes2(self):
-        """PKS2: magic, bpm, n_order, w_part, n_words, len[16], order[128], cells[16][16][4], words[24][48] = 7448 B"""
+    def bytes2(self, text=True):
+        """PKS2: magic, bpm, n_order, w_part, n_words, len[16], order[128], cells[16][16][4], words[24][48] = 7448 B;
+        with text, the words as written after them (text[24][24], 8024 B in all): the VOCODER shows them as it sings"""
         assert 1 <= len(self.order) <= PKS2_ORDER
         out = bytearray(struct.pack("<IBBBB", PKS2, self.bpm, len(self.order), VOCODER_PART if self.lyrics else 0xFF,
                                     len(self.lyrics)))
@@ -165,6 +167,13 @@ class Song:
         for i in range(PKS2_WORDS):
             out += words(self.lyrics[i], self.english).encode().ljust(WORD_LEN, b"\0") if i < len(self.lyrics) else bytes(WORD_LEN)
         assert len(out) == 7448, len(out)
+        if text:
+            for i in range(PKS2_WORDS):
+                t = self.lyrics[i].upper().encode() if i < len(self.lyrics) else b""
+                if len(t) >= TEXT_LEN:
+                    raise SystemExit(f"song.py: {self.lyrics[i]!r} is {len(t)} characters, {TEXT_LEN - 1} at most")
+                out += t.ljust(TEXT_LEN, b"\0")
+            assert len(out) == 8024, len(out)
         return bytes(out)
 
 
@@ -427,9 +436,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--song", choices=SONGS, default="maschinen-zeit")
     ap.add_argument("-o", default="build/klingklang-song.hbk")
+    ap.add_argument("--no-text", action="store_true", help="without the words as written (576 bytes less; the "
+                    "VOCODER's screen shows SONG WORD and a number)")
     a = ap.parse_args()
     title, make = SONGS[a.song]
-    data = make().bytes()
+    data = make().bytes(not a.no_text)
     Path(a.o).parent.mkdir(parents=True, exist_ok=True)
     Path(a.o).write_bytes(hbk("KLINGKLANG", data))
     print(f"{a.o}: {title}, {len(data)} bytes")

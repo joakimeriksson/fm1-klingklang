@@ -185,10 +185,19 @@ CC 76 sets KEYS, CC 77 the speaker's speed).
 **Words in a song.** On an fm1-dock whose pack has PKS2 songs (16 patterns, 128 places, about four minutes at 123
 BPM), a song carries up to 24 words that the pack hands to the VOCODER when it starts (its `data()`: `'w'` clears,
 `'W'` index text); CC 75 64 + i has the VOCODER say word i. In `tools/song.py` a lyric line is written in plain words
-(`s.word("ICH BIN EIN AUTOMAT")`) and becomes phonemes through its `LEX`, a word list to add to. The VOCODER also
+(`s.word("ICH BIN EIN AUTOMAT")`) and becomes phonemes through its `LEX`, a word list to add to. A song also carries
+each line as written (an optional block after the words, 24 bytes a line: 8024-byte songs), which the pack hands
+over as `'T'` index text, and the VOCODER's screen shows the line it is singing (SONG WORD and its number without;
+`song.py --no-text` leaves the block out, `VC_WORD_TEXT 0` builds the VOCODER without it). That needs the pack from
+fm1-dock after [#166](https://github.com/joakimeriksson/fm1-dock/pull/166) (the release's `klingklang.dock` has it):
+an older pack takes only 7448-byte songs. The VOCODER also
 has DJ, ZH and EI among its phonemes now, and a voiced / unvoiced switch after the VSM 201's: while its voice
 hisses, that share of the carrier is a soft (pink, lowpassed) noise, so the consonants are hiss, not the keys' buzz
 (SIBIL sets how far).
+
+**Films of it.** `tools/film/release.py` makes the release films (a short announcement and a three-minute tutorial)
+from fm1-emu runs on the FM-1 (in 3D, fm1-emu's model) and the SMK-37; `tools/film/short.py` an upright YouTube
+Short of MASCHINEN-ZEIT on the FM-1, the VOCODER singing with its words on its screen and under it.
 
 **A film of it.** `tools/film/make.sh` builds fm1-dock's SMK-37 firmware and the pack, loads both and the song into
 an emulated SMK-37 (fm1-emu, over its emulated USB), and films the four instruments and the song with captions:

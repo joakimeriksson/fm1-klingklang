@@ -1,0 +1,149 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The FM-1 in 3D for the release film (tools/film/render3d.py drives it): fm1-emu's web/fm1.glb with its 3D view's
+     studio (web/panel3d.js: the room, the key, fill and rim lights), the recorded screen on its LCD and the recorded
+     LEDs on its buttons, a frame at a time, the camera on a slow path. -->
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#0e0e12;overflow:hidden}</style></head>
+<body><canvas id="c"></canvas>
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/+esm";
+import { GLTFLoader } from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js/+esm";
+import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js/+esm";
+
+const Q = new URLSearchParams(location.search);       // ?w=1080&h=1920: another frame size (the short's, upright)
+const W = +(Q.get("w") || 1920), H = +(Q.get("h") || 1080), AMBER = 0xf2a33a, GREEN = 0x62d36e;
+const WHITES = [0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26];   // the keys' LEDs, by key (F3..G5; fm1-emu
+const BLACKS = [1, 3, 5, 8, 10, 13, 15, 17, 20, 22, 25];                      // web/panel3d.js), matrix id 14 + n
+const BUTTONS = ["oct_down", "oct_up", "fx", "sel", "env", "lfo", "edit", "glo", "home", "save", "arp", "seq", "play_stop", "rec"];
+const canvas = document.getElementById("c");
+canvas.width = W; canvas.height = H;
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.8;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0e0e12);
+const root = (await new GLTFLoader().loadAsync("fm1.glb")).scene;
+scene.add(root);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.3;
+root.traverse((o) => { if (o.isMesh) { o.castShadow = o.name !== "lcd"; o.receiveShadow = true; } });
+const sun = new THREE.DirectionalLight(0xfff3e7, 2.0);
+sun.position.set(-0.18, 0.24, 0.4);
+sun.castShadow = true;
+Object.assign(sun.shadow.camera, { left: -0.22, right: 0.22, top: 0.22, bottom: -0.22, near: 0.01, far: 1 });
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.bias = -0.00015; sun.shadow.normalBias = 0.00015; sun.shadow.radius = 4;
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xc9d9ff, 0.85); fill.position.set(0.25, -0.05, 0.3); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xe1eaff, 1.2); rim.position.set(0.1, 0.32, 0.08); scene.add(rim);
+const camera = new THREE.PerspectiveCamera(28, W / H, 0.005, 5);
+
+// the screen: a 240 x 240 canvas on the model's lcd
+const lcdCanvas = document.createElement("canvas");
+lcdCanvas.width = lcdCanvas.height = 240;
+const lcdCtx = lcdCanvas.getContext("2d");
+const lcdTex = new THREE.CanvasTexture(lcdCanvas);
+Object.assign(lcdTex, { flipY: false, magFilter: THREE.NearestFilter, minFilter: THREE.LinearFilter, generateMipmaps: false, colorSpace: THREE.SRGBColorSpace });
+root.getObjectByName("lcd").material = new THREE.MeshBasicMaterial({ map: lcdTex });
+
+// the buttons' caps glow with their LEDs (PLAY green, the rest amber); a pressed one flashes white
+const capObjs = BUTTONS.map((n) => {
+  const cap = root.getObjectByName(`button_${n}_top`) || root.getObjectByName(`button_${n}`);
+  if (!cap?.material) return null;
+  cap.material = cap.material.clone();
+  return cap;
+});
+const caps = capObjs.map((cap, id) => {
+  if (!cap) return null;
+  cap.material.emissive = new THREE.Color(id === 12 ? GREEN : AMBER);
+  cap.material.emissiveIntensity = 0;
+  return cap.material;
+});
+
+// the keys' LEDs light with theirs (a sounding note's key)
+const keyLeds = [];
+const keyLed = (name, id) => {
+  const led = root.getObjectByName(`${name}_led`);
+  if (!led?.material) return;
+  led.material = led.material.clone();
+  led.material.emissive = new THREE.Color(AMBER);
+  led.material.emissiveIntensity = 0;
+  keyLeds.push([id, led.material]);
+};
+WHITES.forEach((n, i) => keyLed(`key_lower_${String(i).padStart(2, "0")}`, 14 + n));
+BLACKS.forEach((n, i) => keyLed(`key_upper_${String(i).padStart(2, "0")}`, 14 + n));
+
+const box = new THREE.Box3().setFromObject(root);
+const size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
+const fov = THREE.MathUtils.degToRad(camera.fov);
+const fitDist = Math.max(size.y / 2 / Math.tan(fov / 2), size.x / 2 / (Math.tan(fov / 2) * camera.aspect)) + size.z / 2;
+
+// a view: tilt (up from the front), turn (to the side), zoom (1 = the whole synth), the point looked at (x, y)
+function view({ tilt, turn, zoom, x, y, z = 0, roll = 0 }) {   // (and z, the height looked at; roll, the frame's tilt)
+  const d = fitDist * zoom;
+  camera.position.set(x + d * Math.sin(turn) * Math.cos(tilt), y - d * Math.sin(tilt), z + d * Math.cos(turn) * Math.cos(tilt));
+  camera.up.set(0, 1, 0);
+  camera.lookAt(x, y, z);
+  if (roll) camera.rotateZ(roll);
+}
+const lcdBox = new THREE.Box3().setFromObject(root.getObjectByName("lcd")).getCenter(new THREE.Vector3());
+window.MODEL = { mid: [mid.x, mid.y], size: [size.x, size.y], lcd: [lcdBox.x, lcdBox.y], objs: {} };
+root.traverse((m) => {                                  // (the parts a camera can look at: their centres)
+  if (m.name && /^(knob|button|key|lcd)/.test(m.name) && !/_(top|led|indicator)$/.test(m.name))
+    window.MODEL.objs[m.name] = new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3()).toArray();
+});
+
+// the film: the 3D render with the presses marked over it (a ring round the button, its name above)
+const out = document.createElement("canvas");
+out.width = W; out.height = H;
+const ctx = out.getContext("2d");
+function marks(presses) {
+  for (const { btn, label, age } of presses) {
+    const cap = capObjs[BUTTONS.indexOf(btn)];
+    if (!cap) continue;
+    const c = new THREE.Box3().setFromObject(cap).getCenter(new THREE.Vector3()).project(camera);
+    const x = (c.x + 1) / 2 * W, y = (1 - c.y) / 2 * H;
+    const a = age < 1.1 ? 1 : Math.max(0, 1 - (age - 1.1) / 0.4);
+    const r = 30 + 26 * Math.min(1, age / 0.35);
+    ctx.globalAlpha = a;
+    ctx.lineWidth = 5; ctx.strokeStyle = "#ffb347";
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.font = "bold 40px 'Avenir Next', Helvetica, Arial, sans-serif";
+    const tw = ctx.measureText(label).width, bx = x - tw / 2 - 18, by = y - r - 76;
+    ctx.fillStyle = "rgba(20,20,26,0.92)";
+    ctx.beginPath(); ctx.roundRect(bx, by, tw + 36, 58, 10); ctx.fill();
+    ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.textBaseline = "middle";
+    ctx.fillText(label, bx + 18, by + 30);
+    ctx.globalAlpha = 1;
+  }
+}
+
+// a frame: the screen (an image URL), the LEDs (0..1 by matrix id), the view, the presses ({btn, label, age});
+// back as a JPEG data URL
+window.frame = async (lcdUrl, leds, v, presses = []) => {
+  const img = new Image();
+  img.src = lcdUrl;
+  await img.decode();
+  lcdCtx.drawImage(img, 0, 0);
+  lcdTex.needsUpdate = true;
+  caps.forEach((m, id) => {
+    if (!m) return;
+    const p = presses.find((q) => q.btn === BUTTONS[id] && q.age < 0.45);
+    m.emissive.set(p ? 0xffffff : id === 12 ? GREEN : AMBER);
+    m.emissiveIntensity = p ? 1.6 * (1 - p.age / 0.45) + (leds[id] || 0) : (leds[id] || 0);
+  });
+  keyLeds.forEach(([id, m]) => { m.emissiveIntensity = 2.5 * (leds[id] || 0); });
+  view(v);
+  renderer.render(scene, camera);
+  ctx.drawImage(canvas, 0, 0);
+  marks(presses);
+  return out.toDataURL("image/jpeg", 0.93);
+};
+window.ready = true;
+</script></body></html>
