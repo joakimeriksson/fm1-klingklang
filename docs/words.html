@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KLINGKLANG: song words</title>
+<meta name="description" content="Write the words KLINGKLANG's VOCODER sings in a song, and send the song to your FM-1 or SMK-37.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar solid"><div class="wrap">
+  <a class="name" href="index.html">KLINGKLANG</a>
+  <nav><a href="index.html#synths">Synths</a><a href="index.html#songs">Songs</a><a href="index.html#install">Install</a>
+    <a class="on" href="words.html">Song words</a><a href="https://github.com/joakimeriksson/fm1-klingklang">GitHub</a></nav>
+</div></header>
+
+<main class="wrap tool">
+  <h2>Song words</h2>
+  <p>Pick a song, write your own words in English on its lines, and send it to the unit. The VOCODER sings each line
+    where the song has it, and shows it on its screen. Each line is spelled with CMUdict, the same way as the songs
+    that come with KLINGKLANG.</p>
+
+  <div class="row">
+    <label for="song">Song</label>
+    <select id="song">
+      <option value="maschinen-zeit">MASCHINEN-ZEIT</option>
+      <option value="automat">AUTOMAT</option>
+      <option value="satellit">SATELLIT</option>
+    </select>
+    <span id="songinfo" class="note"></span>
+  </div>
+
+  <table class="lines">
+    <thead><tr><th>Line</th><th>Words</th><th>Sung</th><th>Check</th></tr></thead>
+    <tbody id="lines"><tr><td colspan="4" class="note">Loading the song and the dictionary…</td></tr></tbody>
+  </table>
+  <p class="note">A line holds up to 23 letters on the screen, and up to 47 characters as the speaker's spelling.
+    Words the dictionary doesn't know can't be sung: spell them as words it has. Commas make a short pause.</p>
+
+  <div class="panel">
+    <h3>Get it onto the unit</h3>
+    <div class="row">
+      <button class="btn" id="download" disabled>Download the song (.hbk)</button>
+      <button class="btn red" id="send" disabled>Send to the FM-1 / SMK-37</button>
+      <select id="port" hidden></select>
+    </div>
+    <div id="status" class="status note"></div>
+    <p class="note">Sending needs Chrome or Edge, the unit on USB with fm1-dock and KLINGKLANG 0.3.0 on it. It replaces
+      KLINGKLANG's song on the unit, so SAVE anything of your own first (or keep a copy with fm1-dock's page's
+      Presets box). KLINGKLANG starts again with the new song; then <kbd>SEL</kbd> four times, <kbd>GLO</kbd>,
+      <kbd>PLAY</kbd>. A downloaded song goes on with fm1-dock's page: Presets, <em>Restore from a file…</em></p>
+  </div>
+</main>
+
+<footer><div class="wrap">
+  KLINGKLANG by Joakim Eriksson, GPL-3.0-only · words spelled with CMUdict (BSD-2-Clause) · sent with fm1-dock's
+  <code>dock.js</code>.
+</div></footer>
+<script type="module" src="words.js"></script>
+</body>
+</html>
