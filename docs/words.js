@@ -5,11 +5,12 @@
 // (the speaker's spelling: '~' and a character a phoneme, tools/tts_text.py), text[24][24] at 7448 (as written,
 // for the VOCODER's screen; 8024 bytes in all). A line's spelling here is song.py's: each word from the dictionary
 // (cmu-codes.txt, tools/web_dict.py), ',' a pause.
-import { Dock, hbkPack, hbkUnpack } from "./dock.js";
+import { hbkPack, hbkUnpack } from "./dock.js";
+import { unit } from "./unit.js";
 
 const WORDS_AT = 6296, WLEN = 48, TEXT_AT = 7448, TLEN = 24, SIZE = 8024, CELLS_AT = 152;
 const $ = (id) => document.getElementById(id);
-let dict = null, song = null, access = null;
+let dict = null, song = null, sending = false;
 
 async function loadDict() {
   const t = await (await fetch("cmu-codes.txt")).text();
@@ -108,7 +109,8 @@ function render() {
 }
 
 function ready() { return song && song.lines.every((l) => !check(l).bad); }
-function update() { const ok = ready(); $("download").disabled = !ok; $("send").disabled = !ok; }
+function update() { const ok = ready(); $("download").disabled = !ok; $("send").disabled = !ok || !u.dock || sending; }
+const u = unit({ button: $("connect"), port: $("port"), status: $("ustatus"), onChange: () => update() });
 
 // the song with the lines as written now: each line's spelling and text in their places
 function build() {
@@ -133,40 +135,19 @@ $("download").addEventListener("click", () => {
   say("Downloaded. Put it on with fm1-dock's page: Presets, Restore from a file…", "ok");
 });
 
-async function ports() {
-  if (!navigator.requestMIDIAccess) throw new Error("this browser has no WebMIDI: use Chrome or Edge");
-  access ??= await navigator.requestMIDIAccess({ sysex: true });
-  const outs = [...access.outputs.values()];
-  if (!outs.length) throw new Error("no MIDI ports: is the unit on USB?");
-  const sel = $("port");
-  if (sel.hidden) {
-    sel.innerHTML = "";
-    for (const o of outs) sel.add(new Option(o.name, o.id));
-    const unit = outs.find((o) => /fm-?1|smk|felucca|hub/i.test(o.name));
-    if (unit) sel.value = unit.id;
-    sel.hidden = false;
-  }
-  const out = access.outputs.get(sel.value);
-  const inp = [...access.inputs.values()].find((i) => i.name === out.name) || [...access.inputs.values()][0];
-  if (!inp) throw new Error("no MIDI input from the unit");
-  return { inp, out };
-}
-
 $("send").addEventListener("click", async () => {
-  $("send").disabled = true;
-  let dock = null;
+  if (!u.dock) return say("Connect to the unit first.", "bad");
+  sending = true;
+  update();
   try {
-    const { inp, out } = await ports();
-    say(`Sending to ${out.name}…`);
-    dock = new Dock(inp, out);
-    await dock.hello();
-    const r = await dock.bankWrite(song.e.name, song.e.idx, build());
+    say(`Sending ${song.e.name} to the unit…`);
+    const r = await u.dock.bankWrite(song.e.name, song.e.idx, build());
     if (r !== "done") throw new Error(`the unit said: ${r}`);
     say("Sent. KLINGKLANG starts again with your words: SEL four times, GLO, PLAY.", "ok");
   } catch (err) {
     say(`Not sent: ${err.message || err}`, "bad");
   } finally {
-    dock?.close();
+    sending = false;
     update();
   }
 });
@@ -174,6 +155,8 @@ $("send").addEventListener("click", async () => {
 $("song").addEventListener("change", async () => { song = await loadSong($("song").value); render(); });
 
 (async () => {
+  const want = new URLSearchParams(location.search).get("song");
+  if (want && [...$("song").options].some((o) => o.value === want)) $("song").value = want;
   try {
     [dict, song] = await Promise.all([loadDict(), loadSong($("song").value)]);
     render();

@@ -64,16 +64,25 @@
 
 <section id="songs"><div class="wrap">
   <h2>Three songs</h2>
-  <p>KLINGKLANG's own, written in the Kling Klang manner; none is a transcription of a record.</p>
+  <p>KLINGKLANG's own, written in the Kling Klang manner; none is a transcription of a record. All three come on the
+    unit with KLINGKLANG; <b>Send</b> puts one back as it was, over USB.</p>
+  <div class="sendbar">
+    <button class="btn red" id="connect">Connect</button>
+    <select id="sport" hidden aria-label="MIDI port"></select>
+    <div id="sstatus" class="status note">Chrome or Edge, the unit on USB with fm1-dock 1.1 or later and KLINGKLANG on it.</div>
+  </div>
   <table>
     <tr><th>Song</th><th>Key, tempo</th><th>What plays</th></tr>
-    <tr><td><a href="https://github.com/joakimeriksson/fm1-klingklang/releases/download/v0.3.0/maschinen-zeit.hbk">MASCHINEN-ZEIT</a></td>
+    <tr><td><b>MASCHINEN-ZEIT</b><br><button class="btn send" data-song="maschinen-zeit" data-title="MASCHINEN-ZEIT" disabled>Send</button>
+      <span class="note"><a href="words.html?song=maschinen-zeit">your words</a> · <a href="songs/maschinen-zeit.hbk" download>.hbk</a></span></td>
       <td>D minor, 112 BPM</td><td>MINIMOOG's and ROBODRUMS' own sequencers, POLYMOOG's strings, brass and vibes, and
       the VOCODER singing in English: MACHINE, COMPUTER, ROBOTS, ELECTRONIC, I AM A MACHINE.</td></tr>
-    <tr><td><a href="https://github.com/joakimeriksson/fm1-klingklang/releases/download/v0.3.0/automat.hbk">AUTOMAT</a></td>
+    <tr><td><b>AUTOMAT</b><br><button class="btn send" data-song="automat" data-title="AUTOMAT" disabled>Send</button>
+      <span class="note"><a href="words.html?song=automat">your words</a> · <a href="songs/automat.hbk" download>.hbk</a></span></td>
       <td>A minor, 118 BPM</td><td>A vending machine counting in ones and noughts: calculator bleeps, ring hits,
       vibes off the beat, a harpsichord hook in the echo.</td></tr>
-    <tr><td><a href="https://github.com/joakimeriksson/fm1-klingklang/releases/download/v0.3.0/satellit.hbk">SATELLIT</a></td>
+    <tr><td><b>SATELLIT</b><br><button class="btn send" data-song="satellit" data-title="SATELLIT" disabled>Send</button>
+      <span class="note"><a href="words.html?song=satellit">your words</a> · <a href="songs/satellit.hbk" download>.hbk</a></span></td>
       <td>E minor, 100 BPM</td><td>A satellite circling in the dark: wind noise, vibes signals in the echo, the
       Orchestron's choir, "Hörst du mich?"</td></tr>
   </table>
@@ -122,5 +131,6 @@
   for <a href="https://github.com/joakimeriksson/fm1-dock">fm1-dock</a>. The English speaker's sounds are measured from
   Kokoro-82M (Apache-2.0); its words are spelled with CMUdict (BSD-2-Clause). Pictures from fm1-emu.
 </div></footer>
+<script type="module" src="songs.js"></script>
 </body>
 </html>
