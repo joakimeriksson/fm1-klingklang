@@ -40,10 +40,14 @@
 
   <div class="panel">
     <h3>Get it onto the unit</h3>
+    <div class="sendbar">
+      <button class="btn red" id="connect">Connect</button>
+      <select id="port" hidden aria-label="MIDI port"></select>
+      <div id="ustatus" class="status note">Connect to the unit on USB first.</div>
+    </div>
     <div class="row">
-      <button class="btn" id="download" disabled>Download the song (.hbk)</button>
-      <button class="btn red" id="send" disabled>Send to the FM-1 / SMK-37</button>
-      <select id="port" hidden></select>
+      <button class="btn red" id="send" disabled>Send to the unit</button>
+      <button class="btn" id="download" disabled>or save it as a file (.hbk)</button>
     </div>
     <div id="status" class="status note"></div>
     <p class="note">Sending needs Chrome or Edge, the unit on USB with fm1-dock 1.1 or later and KLINGKLANG on it. It replaces
