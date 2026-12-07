@@ -132,7 +132,13 @@ The FM-1 has no audio input that a module can read. The VOCODER covers that thre
 
 ## Install on an FM-1 or SMK-37
 
-On the computer the unit is plugged into (USB data cable, fm1-dock 1.0 or later running on it; `gh` and `uv`
+The simplest way: on [fm1-dock's page](https://joakimeriksson.github.io/fm1-dock/#install) (Chrome or Edge, the unit on
+USB), pick the **KLINGKLANG** package and install fm1-dock 1.1.0 or later: the unit starts in KLINGKLANG with
+MASCHINEN-ZEIT (`fm1-dock-X.Y.Z-klingklang.fwsc` and its `-smk37` packages on
+[fm1-dock's releases](https://github.com/joakimeriksson/fm1-dock/releases/latest)). On fm1-dock 1.1 with another
+package, add KLINGKLANG from the page's catalog.
+
+The four synths one by one, on the computer the unit is plugged into (USB data cable, fm1-dock 1.0 or later running on it; `gh` and `uv`
 installed):
 
 ```sh
@@ -166,7 +172,7 @@ meter: **Restore from a file…**, pick the song's `.hbk` (from the release). Or
 `uv run --with python-rtmidi ../fm1-dock/tools/dock.py bank-put songs/automat.hbk KLINGKLANG`. Either way, then pick
 another module and KLINGKLANG again (the pack reads its song when it starts). To play it: on an FM-1, SEL four times
 (past the four synths) to the tracker's page, GLO for the song, PLAY; on an SMK-37 the same with SCALE and GLOBE
-(and SEQ PLAY). The pack needs fm1-dock's firmware from main (210526c or later; the next release): on older firmware an FM-1
+(and SEQ PLAY). The pack needs fm1-dock 1.1.0 or later: on 1.0.x an FM-1
 runs out of time (it loads and plays on 1.0.1, but overruns). Switch the EFFECT off with KLINGKLANG: four synths
 and an insert effect are too much for one block. Each song sets its own balance in its first bar (CC 7 to each
 part, 100 = the patch's level; the voice at 120, the others at 90); the MIX page trims on top. `tools/song.py --song NAME` writes them; `tools/smk_install.sh [SONG.hbk]` puts the pack and a song on a

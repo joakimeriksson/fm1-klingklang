@@ -14,7 +14,7 @@
 <body>
 <header class="bar"><div class="wrap">
   <span class="name">KLINGKLANG</span>
-  <nav><a href="#synths">Synths</a><a href="#songs">Songs</a><a href="#install">Install</a><a href="words.html">Song words</a>
+  <nav><a href="#synths">Synths</a><a href="#songs">Songs</a><a href="#video">Video</a><a href="#install">Install</a><a href="words.html">Song words</a>
     <a href="https://github.com/joakimeriksson/fm1-klingklang">GitHub</a></nav>
 </div></header>
 
@@ -23,7 +23,8 @@
   <p class="lead">Four Kling Klang-style synths in one pack for the FM-1 and the SMK-37, a tracker that plays them all,
     and a vocoder that sings in English.</p>
   <div class="btns">
-    <a class="btn red" href="#install">Install 0.3.0</a>
+    <a class="btn red" href="#install">Install</a>
+    <a class="btn" href="#video">Watch how to play it</a>
     <a class="btn" href="words.html">Write its song words</a>
   </div>
 </div></div></div>
@@ -88,19 +89,29 @@
   </div>
 </div></section>
 
+<section id="video"><div class="wrap">
+  <h2>How to play it</h2>
+  <p>Three minutes: the start, every page, the keys and the three songs, on the FM-1 and the SMK-37.</p>
+  <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/gQQ8rbnww_w" title="KLINGKLANG: how to play it"
+    loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+  <p class="note"><a href="https://www.youtube.com/watch?v=gQQ8rbnww_w">Watch it on YouTube</a></p>
+</div></section>
+
 <section id="install"><div class="wrap">
   <h2>Install</h2>
   <ol class="steps">
-    <li>Open <a href="https://joakimeriksson.github.io/fm1-dock/">fm1-dock's page</a> in Chrome or Edge with the FM-1
-      or SMK-37 on USB. It needs fm1-dock's firmware from main (210526c or later).</li>
-    <li>Add KLINGKLANG from its module catalog, or <code>klingklang.dock</code> from the
-      <a href="https://github.com/joakimeriksson/fm1-klingklang/releases/tag/v0.3.0">0.3.0 release</a> with
-      <em>Your own module</em>.</li>
-    <li>Load a song: in the page's Presets box, <em>Restore from a file…</em>, pick one of the three songs. Then pick
-      another module and KLINGKLANG again (it reads its song when it starts).</li>
+    <li>Open <a href="https://joakimeriksson.github.io/fm1-dock/#install">fm1-dock's page</a> in Chrome or Edge with the
+      FM-1 or SMK-37 on USB, and press <em>Connect over USB</em>.</li>
+    <li>Pick the <b>KLINGKLANG</b> package and press <em>Install fm1-dock</em> (fm1-dock 1.1.0 or later). The unit
+      starts in KLINGKLANG with MASCHINEN-ZEIT. Your added synths, settings and presets stay.</li>
     <li>Play: on the FM-1, <kbd>SEL</kbd> four times to the tracker, <kbd>GLO</kbd> for the song, <kbd>PLAY</kbd>.
       On the SMK-37: <kbd>SCALE</kbd> four times, <kbd>GLOBE</kbd>, <kbd>SEQ PLAY</kbd>.</li>
+    <li>The other songs: in the page's Presets box, <em>Restore from a file…</em>, pick one of the three songs above.
+      Then pick another module and KLINGKLANG again (it reads its song when it starts). Or write your own words on
+      the <a href="words.html">song-words page</a>.</li>
   </ol>
+  <p class="note">Already on fm1-dock 1.1 with another package? Add KLINGKLANG from the page's module catalog
+    instead. On 1.0.x the pack runs out of time on an FM-1: update first.</p>
   <p class="note">Switch the EFFECT off while KLINGKLANG plays: four synths and an insert effect are too much for one
     block. The 0.3.0 songs need the 0.3.0 pack.</p>
 </div></section>
