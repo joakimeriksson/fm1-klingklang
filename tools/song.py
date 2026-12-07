@@ -10,7 +10,8 @@ In MASCHINEN-ZEIT its PLAY also starts MINIMOOG's and ROBODRUMS' own sequencers 
 and the drum pattern come from them, a note on the MINIMOOG track transposing the bass line (note - 48), and the
 VOCODER, in LPC mode (a program change in the first row), sings the song's English words (PKS2, the English speaker:
 a word starting with '~') with CC 75, each on its cell's chord, the mix set so the voice sits above the band.
-AUTOMAT and SATELLIT (PKS2) play
+AUTOMAT and SATELLIT (PKS2, English, the VOCODER in LPC ROBOT as in MASCHINEN-ZEIT: its band vocoder with the old
+phoneme speaker took twice the time, past a block on an FM-1) play
 everything from the tracker (CC 80 0 stops the parts' own sequencers in the first row), change the MINIMOOG's and
 POLYMOOG's patches as they go (a program change before a row's note), set the POLYMOOG's echo, and carry their words:
 the VOCODER in CUE mode says each line where the song says so (Band).
@@ -68,7 +69,7 @@ LEX = {
 
 
 # English words CMUdict lacks, in the English speaker's code (tools/tts_text.py)
-EN_LEX = {"KLING": "klI1a", "KLANG": "klA1a"}
+EN_LEX = {"KLING": "klI1a", "KLANG": "klA1a", "AUTOMAT": "O1tZmQ2t"}
 
 
 def words(line, english=False):
@@ -260,7 +261,7 @@ class Band:
         s = self.s                              # VOCODER's ROBOT VOICE in CUE, its lines from the first and a little
         s.cell(p, 0, MM, (), cc=(RUN, 0)); s.cell(p, 0, RD, (), cc=(RUN, 0))   # faster, the POLYMOOG's echo; the
         self.mix = mix                                                         # balance last (Band.done)
-        s.cell(p, 0, VC, (), cc=(T_PC, 0)); s.cell(p, 1, VC, (), cc=(76, 127)); s.cell(p, 2, VC, (), cc=(75, 126))
+        s.cell(p, 0, VC, (), cc=(T_PC, LPC_ROBOT)); s.cell(p, 1, VC, (), cc=(76, 127)); s.cell(p, 2, VC, (), cc=(75, 126))
         s.cell(p, 3, VC, (), cc=(77, 96))
         s.cell(p, 1, PM, (), cc=(91, echo[0])); s.cell(p, 3, PM, (), cc=(92, echo[1])); s.cell(p, 5, PM, (), cc=(95, echo[2]))
 
@@ -298,11 +299,11 @@ def automat():
     """AUTOMAT (A minor, 118 BPM), this repository's own: a vending machine that counts in ones and noughts. CALC
     BLEEPs and ring-modulated hits, ROBO SWEEP's bass, VIBES struck off the beat, a HARPSI hook in its echo, the
     voice in CUE: three verses, the chorus "Automat", and a bridge of the arpeggio alone. 58 bars, 1:58"""
-    s = Song(118, pks2=True)
-    s.lyrics = ["ICH BIN", "EIN AUTOMAT", "ICH ARBEITE", "TAG UND NACHT",
-                "EINS UND NULL", "IST MEIN GEDICHT", "ICH RECHNE", "OHNE LICHT",
-                "MUENZE REIN", "UND DRUECK DEN KNOPF", "DIE MASCHINE", "DENKT FUER DICH",
-                "AUTOMAT AUTOMAT", "EINS NULL EINS NULL"]
+    s = Song(118, pks2=True, english=True)
+    s.lyrics = ["I AM", "THE AUTOMAT", "I WORK ALL DAY", "I WORK ALL NIGHT",
+                "ONE AND ZERO", "IS MY POEM", "I CALCULATE", "WITHOUT LIGHT",
+                "PUT A COIN IN", "AND PRESS THE BUTTON", "THE MACHINE", "THINKS FOR YOU",
+                "AUTOMAT AUTOMAT", "ONE ZERO ONE ZERO"]
     b = Band(s)
     vc = {"Am": (45, 48, 52), "F": (45, 48, 53), "G": (47, 50, 55), "Dm": (45, 50, 53)}
     # 0 the intro: no beat, the machine wakes: CALC BLEEPs (A5 E6 C6 A5, then up), a RING HIT at the bar's end
@@ -346,8 +347,8 @@ def automat():
     for p in (8, 9, 10, 11):
         b.arp(p, arps[p], "HARPSI" if p == 8 else None, 70)
         s.cell(p, 0, MM, (roots[p] + 12,), 100, mpc("DEEP SWELL") if p == 8 else None)
-    b.voice(8, 0, vc["Am"]); b.voice(9, 0, vc["F"], "EINS NULL EINS NULL"); b.voice(10, 0, vc["G"])
-    b.voice(11, 0, vc["Am"], "EINS NULL EINS NULL")
+    b.voice(8, 0, vc["Am"]); b.voice(9, 0, vc["F"], "ONE ZERO ONE ZERO"); b.voice(10, 0, vc["G"])
+    b.voice(11, 0, vc["Am"], "ONE ZERO ONE ZERO")
     s.cell(11, 14, MM, (57,), 110, mpc("METAL CLANG"))
     intro, groove, verse = [0, 1] * 2, [2, 3], [4, 5] * 2
     chorus = lambda n: [6, 7] * n
@@ -361,11 +362,11 @@ def satellit():
     """SATELLIT (E minor, 100 BPM), this repository's own: a satellite circling in the dark, sending the voices on.
     WIND NOISE and VIBES signals in the echo, OCTAVE BASS pulsing, the ORCHESTRON's choir, a ZAP RISE into each
     chorus, the voice in CUE; the chorus "Satellit", a bridge asking "hoerst du mich?". 48 bars, 1:55"""
-    s = Song(100, pks2=True)
-    s.lyrics = ["ICH KREISE", "UM DIE WELT", "IM DUNKEL", "OHNE ZEIT",
-                "ICH SENDE", "DEINE STIMME", "VON STADT", "ZU STADT",
-                "DIE ERDE", "LEUCHTET BLAU", "ICH HOERE", "ALLES GENAU",
-                "SATELLIT", "HOERST DU MICH"]
+    s = Song(100, pks2=True, english=True)
+    s.lyrics = ["I CIRCLE", "AROUND THE WORLD", "IN THE DARK", "WITHOUT TIME",
+                "I SEND", "YOUR VOICE", "FROM TOWN", "TO TOWN",
+                "THE EARTH", "IS SHINING BLUE", "I HEAR", "EVERYTHING",
+                "SATELLITE", "CAN YOU HEAR ME"]
     b = Band(s)
     vc = {"Em": (52, 55, 59), "C": (52, 55, 60), "D": (50, 54, 57), "Bm": (50, 54, 59), "Am": (52, 57, 60)}
     # 0 the intro: no beat; the wind rises (WIND NOISE), the VIBES send a signal, E6 B5 E6 . G6, into the echo
@@ -376,7 +377,7 @@ def satellit():
     # 1 its second bar: the signal answered (D6 B5 . A5), "Satellit", the wind let go
     for r, n in ((0, 86), (2, 83), (6, 81)):
         s.cell(1, r, PM, (n,), 70)
-    b.voice(1, 8, vc["Em"], "SATELLIT"); s.cell(1, 12, MM, off=True)
+    b.voice(1, 8, vc["Em"], "SATELLITE"); s.cell(1, 12, MM, off=True)
     # 2, 3 the pulse: Em | C, D | Bm; OCTAVE BASS in eighths, a soft beat, the HARPSI arpeggio in sixteenths' echo
     b.beat(2, light=True); b.bass(2, (28, 40, 28, 40, 24, 36, 24, 36), "OCTAVE BASS")
     b.beat(3, light=True); b.bass(3, (26, 38, 26, 38, 23, 35, 23, 35))
@@ -392,7 +393,7 @@ def satellit():
     s.cell(5, 12, MM, (36,), 100, mpc("ZAP RISE"))  # (a zap climbs into the chorus)
     # 6, 7 the chorus: C D | Em; the full beat, "Satellit" on C, a VIBES hook G5 A5 B5 | E6 D6 B5 . G5 A5
     b.beat(6, full=True); b.bass(6, (24, 36, 24, 36, 26, 38, 26, 38), "OCTAVE BASS")
-    b.voice(6, 0, vc["C"], "SATELLIT"); b.voice(6, 8, vc["D"])
+    b.voice(6, 0, vc["C"], "SATELLITE"); b.voice(6, 8, vc["D"])
     for r, n in ((0, 79), (4, 81), (8, 83), (12, 81)):
         s.cell(6, r, PM, (n,), 78, pc("VIBES") if r == 0 else None)
     b.beat(7, full=True); b.bass(7, (28, 40, 28, 40, 28, 40, 31, 35))
@@ -406,7 +407,7 @@ def satellit():
     for p, root in ((8, 45), (9, 40), (10, 36), (11, 38)):
         b.arp(p, arps[p], "HARPSI" if p == 8 else None, 84)
         s.cell(p, 0, MM, (root + 12,), 100, mpc("DEEP SWELL") if p == 8 else None)
-    b.voice(8, 0, vc["Am"], "HOERST DU MICH"); b.voice(9, 0, vc["Em"]); b.voice(10, 0, vc["C"], "HOERST DU MICH")
+    b.voice(8, 0, vc["Am"], "CAN YOU HEAR ME"); b.voice(9, 0, vc["Em"]); b.voice(10, 0, vc["C"], "CAN YOU HEAR ME")
     b.voice(11, 0, vc["D"])
     s.cell(11, 12, MM, (36,), 100, mpc("ZAP RISE"))
     intro, pulse, verse = [0, 1] * 2, [2, 3], [4, 5] * 2
