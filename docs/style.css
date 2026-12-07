@@ -86,3 +86,7 @@ input[type=text]:focus, select:focus { outline: 2px solid var(--amber); outline-
 .code { font: 0.8rem var(--mono); color: #8d8d9c; display: block; margin-top: 2px; word-break: break-all; }
 .status { min-height: 1.6em; font-size: 0.95rem; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 22px; margin: 20px 0; }
+
+.video { position: relative; aspect-ratio: 16 / 9; max-width: 960px; margin: 1.2em 0 0.6em; border-radius: 10px; overflow: hidden;
+  border: 1px solid var(--line); background: #000; }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
