@@ -39,6 +39,10 @@ typedef struct {
     const uint8_t *data;
 } felucca_font_t;
 #include "felucca_font.h"
+/* (fm1-dock from cdf40ec has no big font: the small one doubled; here big text is drawn small) */
+#ifndef FONT_L_ADV
+#define FONT_L FONT_S
+#endif
 
 extern const hb_module_t hb_module;
 

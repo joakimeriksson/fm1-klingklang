@@ -57,7 +57,8 @@ and steps, not pitches, so it keeps its own. MINIMOOG's and ROBODRUMS' sequencer
   the setup (length 1–32, swing). **REC** writes steps from the keys (OCT− a rest, OCT+ a tie); **PLAY** runs the
   sequence.
 - **PRESETS** picks the patch, **ALGORITHM** the sequence.
-- MIDI: the pitch wheel, CC 1, 74, 71, program change, start and stop.
+- MIDI: the pitch wheel, CC 1, 74, 71, program change, start and stop; CC 80 runs or stops the sequence; CC 91,
+  92 and 95 its tape echo (as POLYMOOG's, below).
 
 **VOCODER.** The keys play the carrier, up to four notes. The first key down says the phrase from its start (**KEYS** RETRIG, on the OUTPUT page); with **KEYS** FREE a phrase already speaking, from a key or **PLAY**, goes on under new notes, detached ones too, and with LOOP on it keeps talking. **PLAY** says it on
 the DRONE note when no key is held.
@@ -181,10 +182,13 @@ unit in one go (a backup first, the song read back after). AUTOMAT and SATELLIT 
 songs (below).
 
 **The sounds the songs use.** MINIMOOG has a ring modulator (OSC 1 x OSC 2, RING MOD on its OUTPUT page) and
-twenty patches: besides the basses and leads, ROBO SWEEP (a resonant bass that sweeps down on every note), SLOW
+twenty-three patches: besides the basses and leads, ROBO SWEEP (a resonant bass that sweeps down on every note), SLOW
 SWEEP, WAH WOBBLE, RING BELL, RING SWEEP, METAL CLANG, WIND NOISE, SPACE GLIDE, CALC BLEEP, ZAP RISE (a resonant
-climb), DEEP SWELL and RING HIT. POLYMOOG has an ORCHESTRON choir and a tape echo (CC 91 its level, 92 its time in
-3 ms steps, 95 its repeats; off until a song or a controller sets it). The VOCODER's KEYS has a third mode, CUE: the
+climb), DEEP SWELL and RING HIT, and the three sounds of the start of "The Robots": ROBO ZAP (the filter alone,
+oscillating, rising from C4), ROBO DRONE (a low saw under a resonant filter that falls) and ROBO SEQ (the short,
+bright sequence bass). POLYMOOG has an ORCHESTRON choir, ROBO BEEP and ROBO BUZZ (the beeps over that drone) and a
+tape echo (CC 91 its level, 92 its time in 3 ms steps, 95 its repeats; off until a song or a controller sets it);
+MINIMOOG has the same echo on the same CCs. The VOCODER's KEYS has a third mode, CUE: the
 keys only give the pitch and a song's CC 75 says each line (127: the song's next line, 126: back to its first;
 CC 76 sets KEYS, CC 77 the speaker's speed).
 

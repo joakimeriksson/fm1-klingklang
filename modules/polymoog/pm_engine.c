@@ -99,6 +99,8 @@ PM_HOT void pm_render(pm_t *m, int32_t *out, uint32_t n)
     int32_t res_amt = (int32_t)p->res_amt * 655, ens_depth = (int32_t)p->ens_depth * 86507, mix = (int32_t)p->ens_mix * 655;
     int32_t vol = KK_MUL((int32_t)p->volume * 655, m->ch_vol, 16);
     uint32_t pwq = (uint32_t)pw << 16;
+    /* the pulse's own DC (-0.8 at a 10 % width) taken out: a note's start and end are no thump in the bass */
+    int32_t pdc = (int32_t)(pwq >> 11) - Q20;
     while (m->done_n != m->req_n) {             /* the keys since the last block */
         k = m->done_n & 15u;
         take_note(m, m->req[k].note, m->req[k].vel);
@@ -118,12 +120,14 @@ PM_HOT void pm_render(pm_t *m, int32_t *out, uint32_t n)
             v->inc2 = kk_inc_note(nq + det);
             cn = cut + KK_MUL(nq - 60 * Q16, kbd, 16) + KK_MUL(v->fe.level >> 14, env_amt, 16)
                + KK_MUL(Q16 - v->vel, -12 * Q16, 16);   /* a softer key, a darker note */
-            cn = cn > 127 * Q16 ? 127 * Q16 : cn;      /* (~12.5 kHz: the SVF run twice stays stable) */
+            /* (~11.2 kHz at most, f 0.80: run twice, the SVF is stable while f * f + 2 f damp < 4, which at RESON 0,
+             * damp 2, is f < 0.83; at 12.5 kHz, as before, CUTOFF 100 with little RESON blew up) */
+            cn = cn > 125 * Q16 ? 125 * Q16 : cn;
             fq = (int32_t)(((int64_t)kk_hz(cn) * 76491) >> 16);
             for (j = 0; j < len; j++) {
                 int32_t o1, o2, a;
-                o1 = p->wave1 == PM_SAW ? kk_saw(v->ph1, v->inc1) : p->wave1 == PM_PULSE ? kk_pulse(v->ph1, v->inc1, pwq) : 0;
-                o2 = p->wave2 == PM_SAW ? kk_saw(v->ph2, v->inc2) : p->wave2 == PM_PULSE ? kk_pulse(v->ph2, v->inc2, pwq) : 0;
+                o1 = p->wave1 == PM_SAW ? kk_saw(v->ph1, v->inc1) : p->wave1 == PM_PULSE ? kk_pulse(v->ph1, v->inc1, pwq) - pdc : 0;
+                o2 = p->wave2 == PM_SAW ? kk_saw(v->ph2, v->inc2) : p->wave2 == PM_PULSE ? kk_pulse(v->ph2, v->inc2, pwq) - pdc : 0;
                 v->ph1 += v->inc1;
                 v->ph2 += v->inc2;
                 kk_svf_run(&v->f, (o1 + o2) >> 1, fq, damp);

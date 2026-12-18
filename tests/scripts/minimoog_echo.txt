@@ -1,0 +1,17 @@
+# MINIMOOG's echo at its limits (CC 91 level, 92 time, 95 repeats: all at 127, the time past its 371 ms and the
+# repeats held to 90 %): ROBO ZAP's rise and its repeats, then a loud bass under them, then the echo off (its
+# tail gone at once), on again (nothing of the old held on the tape)
+100 cc 92 127
+150 cc 95 127
+200 cc 91 127
+300 pc 20
+400 on 60 110
+1050 off 60
+1500 pc 0
+1600 on 36 127
+2400 off 36
+3000 cc 91 0
+3100 on 48 100
+3600 off 48
+4200 cc 91 127
+5800 end

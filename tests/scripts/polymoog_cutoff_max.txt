@@ -1,0 +1,17 @@
+# POLYMOOG with CUTOFF at 100 and RESON at 0 (the SVF at its top with the most damping: it blew up before the
+# cutoff was held to ~11 kHz). EDIT to FILTER, KNOB1 all the way up, KNOB2 all the way down, a chord, then the buzz
+# of a narrow pulse.
+100 bd 6
+150 bu 6
+200 enc 2 100
+300 enc 3 -100
+400 on 50 110
+400 on 57 110
+400 on 62 110
+1500 off 50
+1500 off 57
+1500 off 62
+1600 pc 10
+1700 on 50 110
+2800 off 50
+3300 end

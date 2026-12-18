@@ -75,6 +75,20 @@ static const mm_patch_t MM_PATCHES[] = {
     { MM_2, MM_SQUARE, 0, 0,      MM_16, MM_SQUARE, 2, 90,   MM_LO, MM_TRI, 7, 0,       0, 0, 8, 0,
       95, 0, 0, 3,                0, 50, 0, 1,               0, 52, 0, 1,               0, 0, 0, 0,
       60, 40, 2, 100, "RING HIT" },
+    /* the start of "The Robots", as heard on the record: the zap, the filter alone, oscillating, its contour's
+     * slow attack (only its first part: near straight) carrying it up from C4, ~30 semitones a second, G#5 at its
+     * end after five rows at 115 (any key: the keyboard doesn't move it; the record's echo is the song's, CC 91 / 92
+     * / 95); the low drone, a saw whose resonant filter falls over three seconds, coming in and going as the
+     * record's, in ~35 ms (play D2); the sequence, short and bright (as the record's, D2 C2 ...) */
+    { MM_8, MM_SAW, 0, 0,         MM_8, MM_SAW, 7, 50,       MM_8, MM_TRI, 7, 1,        0, 0, 6, 0,
+      36, 100, 90, 0,             96, 60, 100, 0,            30, 50, 100, 0,             0, 0, 0, 0,
+      80, 0, 2, 0, "ROBO ZAP" },
+    { MM_8, MM_SAW, 90, 0,        MM_8, MM_SAW, 7, 50,       MM_8, MM_TRI, 7, 1,        0, 0, 0, 0,
+      36, 75, 55, 0,              0, 89, 0, 0,               38, 40, 100, 1,            0, 0, 0, 0,
+      80, 0, 2, 0, "ROBO DRONE" },
+    { MM_16, MM_SAW, 90, 0,       MM_16, MM_SAW, 7, 53,      MM_32, MM_SQUARE, 7, 1,    50, 0, 0, 0,
+      62, 40, 55, 2,              0, 58, 0, 1,               0, 60, 0, 1,               0, 0, 0, 0,
+      80, 30, 2, 0, "ROBO SEQ" },
 };
 #define MM_N_PATCHES ((uint32_t)(sizeof MM_PATCHES / sizeof MM_PATCHES[0]))
 
