@@ -27,11 +27,11 @@ static uint32_t drawn_vals[4] = {~0u, ~0u, ~0u, ~0u};
 static uint32_t keys_down;                      /* the panel's keys held (the screen) */
 
 enum { PG_OSC, PG_VCF, PG_MOD, PG_AENV, PG_FENV, PG_RES, PG_ENS, N_PAGES };
-static const char *const WAVE_N[] = {"SAW", "PULSE", "OFF"};
+static const char *const WAVE_N[] = {"SAW", "PULSE", "OFF", "RING"};
 static const char *const OCT_N[] = {"-1", "0", "+1"};
 #define P(f) KK_OFF(pm_patch_t, f)
 static const kk_prm_t PRM[N_PAGES][4] = {
-    { {"WAVE 1", P(wave1), 0, 2, KK_NAMES, WAVE_N, 0}, {"WAVE 2", P(wave2), 0, 2, KK_NAMES, WAVE_N, 0},
+    { {"WAVE 1", P(wave1), 0, 2, KK_NAMES, WAVE_N, 0}, {"WAVE 2", P(wave2), 0, 3, KK_NAMES, WAVE_N, 0},
       {"DETUNE", P(detune), 0, 100, KK_NUM, 0, 0}, {"WIDTH", P(pw), 5, 50, KK_NUM, 0, 0} },
     { {"CUTOFF", P(cutoff), 0, 100, KK_NUM, 0, 0}, {"RESON", P(reso), 0, 100, KK_NUM, 0, 0},
       {"CONTOUR", P(env_amt), 0, 100, KK_NUM, 0, 0}, {"KEYBD", P(kbd), 0, 100, KK_NUM, 0, 0} },
