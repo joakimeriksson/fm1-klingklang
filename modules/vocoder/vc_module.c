@@ -348,7 +348,7 @@ static void midi(uint32_t st, uint32_t d1, uint32_t d2)
         }
         else if (d1 == 76u) set.p.free = (uint8_t)(d2 * 3u / 128u);   /* KEYS: RETRIG, FREE, CUE (not saved) */
         else if (d1 == 77u) { set.p.speed = (uint8_t)(d2 * 100u / 127u); apply_patch(); }   /* the speaker's speed */
-        else if (d1 == 123u || d1 == 120u) vc_all_off(&vc);
+        else if (d1 == 123u || d1 == 120u) { vc_all_off(&vc); vc_hush(&vc); }   /* (all off: the phrase too) */
         break;
     case 0xF0:
         if (st == 0xFAu || st == 0xFBu) vc_say(&vc);

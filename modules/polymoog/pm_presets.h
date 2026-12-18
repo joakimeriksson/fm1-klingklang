@@ -28,6 +28,12 @@ static const pm_patch_t PM_PATCHES[] = {
     /* a choir as on a tape-replay Orchestron: slow, breathy, its formants on the resonators */
     { PM_PULSE, PM_PULSE, 20, 30, 40, 15, 5, 50,    62, 60, 100, 70,  60, 60, 90, 60,
       50, 10, 80, 1,              32, 52, 72, 70,   40, 70, 85, 78, "ORCHESTRON" },
+    /* the beeps over the drone at the start of "The Robots": a high square blip, a note a step (G#6, C#7); and a
+     * buzz, a narrow pulse whose harmonics from 2.5 to 5 kHz the resonators lift (play D3) */
+    { PM_PULSE, PM_OFF, 0, 50,    90, 20, 0, 100,   0, 40, 0, 10,     0, 50, 100, 30,
+      0, 0, 0, 1,                 0, 0, 0, 0,       0, 0, 0, 70, "ROBO BEEP" },
+    { PM_PULSE, PM_OFF, 0, 10,    100, 0, 0, 0,     22, 60, 100, 35,  0, 50, 100, 30,
+      0, 0, 0, 1,                 79, 87, 96, 100,  0, 0, 0, 60, "ROBO BUZZ" },
 };
 #define PM_N_PATCHES ((uint32_t)(sizeof PM_PATCHES / sizeof PM_PATCHES[0]))
 

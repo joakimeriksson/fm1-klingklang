@@ -29,6 +29,13 @@ void mm_set_patch(mm_t *m, const mm_patch_t *p)
     m->glide_k = p->glide ? kk_k_of_ms(kk_ms_of(p->glide * 85u / 100u) * 2 / 3) : Q30;   /* to ~3 s */
     m->k_res = (int32_t)p->emphasis * 2720;     /* 0 .. 4.15: oscillates near the top */
 }
+void mm_set_echo(mm_t *m, uint32_t mix, uint32_t fb, uint32_t ms)
+{
+    uint32_t d = ms * (KK_SR / 4000u);          /* (the line runs at a quarter of the rate) */
+    m->e_d = d < 64u ? 64u : d > MM_ECHO - 1u ? MM_ECHO - 1u : d;
+    m->e_mix = (int32_t)(mix > 100u ? 100u : mix) * 655;
+    m->e_fb = (int32_t)(fb > 90u ? 90u : fb) * 655;
+}
 void mm_set_seq(mm_t *m, const kk_seq_t *s)
 {
     if (s != &m->seq) m->seq = *s;
@@ -161,6 +168,22 @@ MM_HOT void mm_render(mm_t *m, int32_t *out, uint32_t n)
         m->fb = y;
         /* the VCA, the accent, the volume, the DC, the output stage */
         s = KK_MUL(KK_MUL(y, le >> 10, 20), vol + (m->accent_q16 >> 1), 16);
+        /* the echo, a tape's: at a quarter of the rate, each repeat darker. The tape runs with the echo off too (its
+         * level 0), without its repeats: turned up again, it repeats what was just played, not what was when it was
+         * turned off, nor what built up meanwhile */
+        m->e_acc += s;
+        if (++m->esub == 4u) {
+            int32_t a = m->echo[(m->epos - m->e_d) & (MM_ECHO - 1u)] * 32, w;
+            m->e_lp += KK_MUL(a - m->e_lp, 30000, 16);
+            w = (m->e_acc >> 2) + (m->e_mix ? KK_MUL(m->e_lp, m->e_fb, 16) : 0);
+            m->echo[m->epos & (MM_ECHO - 1u)] = (int16_t)(w > 32767 * 32 ? 32767 : w < -32767 * 32 ? -32767 : w / 32);
+            m->epos++;
+            m->esub = 0;
+            m->e_acc = 0;
+            m->e_t = KK_MUL(m->e_lp, m->e_mix, 16);
+        }
+        m->e_o += (m->e_t - m->e_o) >> 2;
+        s += m->e_o;
         s = kk_dc_run(&m->dc, s);
         s = kk_out(s);
         out[2 * i] += s;

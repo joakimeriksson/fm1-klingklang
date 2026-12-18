@@ -29,11 +29,11 @@ PH = {"KLING KLANG": 0, "EINS ZWEI": 1, "ROBOTER": 2, "COMPUTER": 3, "MASCHINE":
 KICK, SNARE, TSCHAK, HATC, HATO, TOML, TOMH, CLAVE, WOOD = 36, 38, 39, 42, 46, 45, 50, 75, 76   # ROBODRUMS' notes
 RUN = 80                                        # CC 80: MINIMOOG's / ROBODRUMS' own sequencer run (127) or stopped (0)
 PMP = {"SYN VIOLIN": 0, "STRINGS 2": 1, "VOX FLOAT": 2, "ORGAN": 3, "BRASS": 4, "PIANO": 5, "VIBES": 6, "HARPSI": 7,
-       "ORCHESTRON": 8}
+       "ORCHESTRON": 8, "ROBO BEEP": 9, "ROBO BUZZ": 10}
 MMP = {"ROBOT BASS": 0, "STACCATO": 1, "OCTAVE BASS": 2, "THIN LEAD": 3, "WHISTLE": 4, "FAT UNISON": 5, "ZAP DRUM": 6,
        "LOOP GROWL": 7, "ROBO SWEEP": 8, "SLOW SWEEP": 9, "WAH WOBBLE": 10, "RING BELL": 11, "RING SWEEP": 12,
        "METAL CLANG": 13, "WIND NOISE": 14, "SPACE GLIDE": 15, "CALC BLEEP": 16, "ZAP RISE": 17, "DEEP SWELL": 18,
-       "RING HIT": 19}
+       "RING HIT": 19, "ROBO ZAP": 20, "ROBO DRONE": 21, "ROBO SEQ": 22}
 def pc(name): return (T_PC, PMP[name])          # a POLYMOOG cell's FX: its patch, before the row's notes
 def mpc(name): return (T_PC, MMP[name])         # a MINIMOOG cell's
 
@@ -418,7 +418,61 @@ def satellit():
     return s
 
 
+def robots_start():
+    """The start of Kraftwerk's "The Robots" ("Die Roboter", Hütter / Schneider / Bartos, 1978): only its opening, as
+    a showcase of the pack, the rest left to the player. Taken by ear and spectrogram from the 2009 remaster (115
+    BPM, D minor, the record about 20 cents sharp): two bars of rising zaps, one every two beats; two bars of a low D
+    held under a resonant filter that falls; that twice more (the zaps only the last time); then the Minimoog's
+    sequence alone, four bars, its filter closing in the fourth; then the drums, the snare on two and four"""
+    s = Song(115, pks2=True)
+    ECHO = 38                                   # (CC 91: the echo's level, the first repeat ~12 dB under the zap)
+    # 8 six rows before it all: MINIMOOG's and ROBODRUMS' own sequencers off, the tracker plays them (again at row 2:
+    # PLAY's start reaches them after the first row; and the VOCODER says its phrase at it: silent and hushed); the
+    # zaps' echo, the record's: an eighth (87 x 3 ms = 261 ms at 115), each repeat ~5 dB under the one before; then
+    # ROBO ZAP on MINIMOOG
+    s.cell(8, 0, MM, (), cc=(RUN, 0)); s.cell(8, 0, RD, (), cc=(RUN, 0)); s.cell(8, 0, VC, (), cc=(7, 0))
+    s.cell(8, 1, MM, (), cc=(92, 87))
+    s.cell(8, 2, MM, (), cc=(RUN, 0)); s.cell(8, 2, RD, (), cc=(RUN, 0)); s.cell(8, 2, VC, (), cc=(123, 0))
+    s.cell(8, 3, MM, (), cc=(95, 74))
+    s.cell(8, 4, MM, (), cc=(91, ECHO))
+    s.cell(8, 5, MM, (), cc=mpc("ROBO ZAP"))
+    s.cell(3, 0, VC, (), cc=(7, 100))          # (the VOCODER's level back once the zaps are done)
+    s.lens[8] = 6
+    # 0 the zaps, every two beats (a bar: two); 1, 2 the low D, held for six beats
+    for r in (0, 8):
+        s.cell(0, r, MM, (60,), 110, mpc("ROBO ZAP") if r == 0 else None)
+        s.cell(0, r + 5, MM, off=True)
+    s.cell(1, 0, MM, (38,), 110, mpc("ROBO DRONE"))
+    s.cell(1, 1, MM, (), cc=(91, 0))            # (no echo on the drone: the last zap's echoes ring into its first row)
+    s.cell(2, 10, MM, off=True)
+    s.cell(2, 14, MM, (), cc=(91, ECHO))        # (the echo back for the zaps, the drone gone from its tape by then)
+    # over it, POLYMOOG's beeps: G#6 blips on the fourth beat, a buzz from just after the next bar, C#7 blips at its end
+    for r in (12, 13, 14):
+        s.cell(1, r, PM, (92,), 100, pc("ROBO BEEP") if r == 12 else None)
+    s.cell(2, 1, PM, (50,), 100, pc("ROBO BUZZ")); s.cell(2, 9, PM, off=True)
+    for r in (10, 11, 12, 13):
+        s.cell(2, r, PM, (97,), 100, pc("ROBO BEEP") if r == 10 else None)
+    s.cell(2, 14, PM, off=True)
+    # 3, 4 the sequence (eighths, as they sound): D C D C D - F - | D C D C D D' A -; 5 its second bar, the filter
+    # closing; 6, 7 the two bars with the drums, the filter as it closed
+    A, B = (38, 36, 38, 36, 38, None, 41, None), (38, 36, 38, 36, 38, 50, 45, None)
+    for p, notes in ((3, A), (4, B), (5, B), (6, A), (7, B)):
+        for i, n in enumerate(notes):
+            if n is not None:
+                s.cell(p, 2 * i, MM, (n + 12,), 100, mpc("ROBO SEQ") if (p, i) == (3, 0) else None)
+    s.cell(3, 1, MM, (), cc=(91, 0))            # (the sequence dry)
+    s.cell(5, 1, MM, (), cc=(74, 48))           # (the filter closing in the fourth bar, and so it stays)
+    for p in (6, 7):
+        for r in (0, 8):
+            s.cell(p, r, RD, (KICK,), 90)
+        for r in (4, 12):
+            s.cell(p, r, RD, (SNARE,), 115)
+    s.order = [8] + [0, 0, 1, 2] * 2 + [0, 0] + [3, 4, 3, 5] + [6, 7] * 2
+    return s
+
+
 SONGS = {"maschinen-zeit": ("MASCHINEN-ZEIT", maschinen_zeit),
+         "robots-start": ("THE ROBOTS (START)", robots_start),
          "automat": ("AUTOMAT", automat),
          "satellit": ("SATELLIT", satellit)}
 

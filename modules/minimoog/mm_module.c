@@ -14,7 +14,8 @@
  *   SAVE          the patch into a USER slot (on the SEQ pages: the sequence)
  *   ARP           all notes off, the transposition back
  * MIDI: notes, the pitch wheel, CC 1 the mod wheel, CC 74 the cutoff, CC 71 the emphasis, CC 80 the sequence run
- * (64 and up) or stopped, PC the patch,
+ * (64 and up) or stopped, CC 91 / 92 / 95 the echo's level, time (3 ms a step) and repeats (as the POLYMOOG's: off
+ * until a song sets it), PC the patch,
  * start / continue / stop (FA / FB / FC) run the sequence, and while MIDI clock (F8) comes it keeps the tempo. */
 #include "hb_module.h"
 #include "kk_ui.h"
@@ -31,6 +32,7 @@ static struct { uint32_t magic; uint8_t patch, seq, oct, page; mm_patch_t p; kk_
 static struct { uint32_t magic; mm_patch_t p[N_USER]; kk_seq_t s[N_USER]; } bank;
 static uint32_t rec, cursor, drawn_page = ~0u, drawn_state = ~0u, drawn_pos = ~0u, t_save, dirty, bank_ok;
 static uint32_t drawn_vals[4] = {~0u, ~0u, ~0u, ~0u};
+static uint8_t echo[3] = {0, 122, 45};          /* CC 91, 92, 95: off until a song sets it */
 
 enum { PG_OSC1, PG_OSC2, PG_OSC3, PG_MIX, PG_VCF, PG_FENV, PG_LENV, PG_MOD, PG_OUT, PG_SEQ, PG_SETUP, N_PAGES };
 static const char *const RANGE_N[] = {"LO", "32'", "16'", "8'", "4'", "2'"};
@@ -323,6 +325,10 @@ static void midi(uint32_t st, uint32_t d1, uint32_t d2)
         else if (d1 == 74u) { set.p.cutoff = (uint8_t)(d2 * 100u / 127u); apply_patch(); }
         else if (d1 == 71u) { set.p.emphasis = (uint8_t)(d2 * 100u / 127u); apply_patch(); }
         else if (d1 == 80u) mm_run(&mm, d2 >= 64u);   /* the sequence run / stopped (a pack's tracker) */
+        else if (d1 == 91u || d1 == 92u || d1 == 95u) {   /* the echo: 91 its level, 92 its time (3 ms a step), 95 repeats */
+            echo[d1 == 91u ? 0 : d1 == 92u ? 1 : 2] = (uint8_t)d2;
+            mm_set_echo(&mm, echo[0] * 100u / 127u, echo[2] * 100u / 127u, echo[1] * 3u);
+        }
         else if (d1 == 123u || d1 == 120u) mm_all_off(&mm);
         break;
     case 0xF0: kk_seq_midi_rt(&mm.clk, st); break;   /* F8 FA FB FC, in the audio interrupt (HB_F_MIDI_RT) */
@@ -339,6 +345,7 @@ static int init(const hb_host_t *h)
     H = h;
     hb_play_entry(H, key_play);                 /* PLAY's arpeggio and steps play as the keys do */
     mm_init(&mm);
+    mm_set_echo(&mm, 0, echo[2] * 100u / 127u, echo[1] * 3u);
     if (H->bank_load(&bank, sizeof bank) || bank.magic != BANK_MAGIC) {
         for (i = 0; i < N_USER; i++) { bank.p[i] = MM_PATCHES[0]; bank.s[i] = MM_SEQS[0]; }
         bank.magic = BANK_MAGIC;
