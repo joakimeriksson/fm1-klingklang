@@ -92,7 +92,7 @@ PM_HOT void pm_render(pm_t *m, int32_t *out, uint32_t n)
 {
     const pm_patch_t *p = &m->patch;
     uint32_t i, j, k;
-    int32_t pw = (int32_t)(p->pw < 5u ? 5u : p->pw > 50u ? 50u : p->pw) * 655, det = (int32_t)p->detune * 16;   /* up to 25 cents */
+    int32_t pw = (int32_t)(p->pw < 5u ? 5u : p->pw > 50u ? 50u : p->pw) * 655, det = p->wave2 == PM_RING ? (int32_t)p->detune * (Q16 / 4) : (int32_t)p->detune * 16;   /* up to 25 cents (RING: semitones) */
     int32_t damp = 2 * Q16 - (int32_t)p->reso * 1220, env_amt = (int32_t)p->env_amt * (72 * Q16 / 100);
     int32_t cut = 30 * Q16 + (int32_t)p->cutoff * (96 * Q16 / 100), kbd = (int32_t)p->kbd * 655;
     int32_t vib = (int32_t)p->vib_depth * 40, oct = ((int32_t)p->oct - 1) * 12 * Q16;
@@ -127,7 +127,9 @@ PM_HOT void pm_render(pm_t *m, int32_t *out, uint32_t n)
             for (j = 0; j < len; j++) {
                 int32_t o1, o2, a;
                 o1 = p->wave1 == PM_SAW ? kk_saw(v->ph1, v->inc1) : p->wave1 == PM_PULSE ? kk_pulse(v->ph1, v->inc1, pwq) - pdc : 0;
-                o2 = p->wave2 == PM_SAW ? kk_saw(v->ph2, v->inc2) : p->wave2 == PM_PULSE ? kk_pulse(v->ph2, v->inc2, pwq) - pdc : 0;
+                o2 = p->wave2 == PM_SAW ? kk_saw(v->ph2, v->inc2) : p->wave2 == PM_PULSE ? kk_pulse(v->ph2, v->inc2, pwq) - pdc
+                   : p->wave2 == PM_RING ? KK_MUL(o1, kk_sin(v->ph2), 20) : 0;   /* the ring: OSC 1's sum and difference
+                                                                                  * tones with the sine, beside OSC 1 */
                 v->ph1 += v->inc1;
                 v->ph2 += v->inc2;
                 kk_svf_run(&v->f, (o1 + o2) >> 1, fq, damp);

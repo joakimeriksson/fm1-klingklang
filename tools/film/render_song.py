@@ -14,6 +14,7 @@ import hbdeploy as hd
 LIVE = Path(os.environ.get("FM1_LIVE", DOCK.parent / "fm1-emu/target/release/fm1-live"))
 SR = 44118                                      # fm1-live's audio.raw: the FM-1's rate, 16-bit stereo
 PLAY_S = 9.5
+GAP_MS = int(os.environ.get("FM1_GAP_MS", "120"))   # (between the song's frames: more when the emulated bus drops one)
 
 
 def run(fwsc, flash, ms, sends, keys="", record=False):
@@ -58,7 +59,7 @@ def main():
             out, ms = [], 3000
             for i, st in enumerate(hd.bank_write_frames(e["name"], e["idx"], e["data"])):
                 out.append(f"{ms}:{hd.frame(hd.BANK_WRITE, (i + 1) & 0x7F, st).hex()}")
-                ms += 1500 if st[:1] == b"E" else 120
+                ms += 1500 if st[:1] == b"E" else GAP_MS
             _, r = run(a.fwsc, flash, ms + 3000, out)
             rep = [hd.parse(bytes.fromhex(l.split("usb in:")[1].replace(" ", ""))) for l in r.stdout.splitlines() if "usb in:" in l]
             st = [x[2][:1] for x in rep if x and x[0] == hd.BANK_WRITE]
