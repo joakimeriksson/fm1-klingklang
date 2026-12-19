@@ -94,3 +94,29 @@ input[type=text]:focus, select:focus { outline: 2px solid var(--amber); outline-
 .sendbar .status { flex: 1 1 260px; }
 button.send { padding: 0.35em 1em; margin: 0.4em 0.6em 0.2em 0; }
 #songs td:first-child { white-space: nowrap; }
+
+#santas { background: linear-gradient(160deg, #121c2c, var(--bg) 75%); }
+#santas .wrap { max-width: 1016px; }
+#santas video { display: block; width: 100%; height: auto; border-radius: 10px; background: #000; }
+#santas .edition { color: var(--amber); font: 600 0.9rem var(--mono); letter-spacing: 0.05em; }
+#santas .note { margin: 1.2em 0 0; }
+@media (max-width: 900px) {
+  .bar .wrap { height: auto; min-height: 64px; flex-wrap: wrap; gap: 8px; padding-block: 12px; }
+  .bar nav { display: flex; gap: 4px 14px; flex-wrap: wrap; }
+  .bar nav a { margin: 0; font-size: 0.85rem; }
+  .hero { padding-block: 150px 48px; }
+  .hero h1 { font-size: clamp(1.9rem, 9.5vw, 4rem); }
+}
+@media (max-width: 650px) {
+  .wrap { padding-inline: 16px; }
+  section { padding-block: 36px; }
+  #songs tr, #songs td { display: block; }
+  #songs tr:first-child { display: none; }
+  #songs td { padding: 5px 0; border: 0; }
+  #songs tr { padding: 14px 0; border-top: 1px solid var(--line); }
+  #songs td:first-child { white-space: normal; }
+  .lines td.st { width: 32%; }
+  .lines td { padding: 6px 3px; }
+  .lines td.n { width: 3em; }
+  .lines td.i { width: 2em; }
+}

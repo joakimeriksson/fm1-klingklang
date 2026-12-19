@@ -5,16 +5,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KLINGKLANG: Kling Klang-style synths for the FM-1</title>
-<meta name="description" content="Four Kling Klang-style synths in one pack for fm1-dock on the FM-1 and the SMK-37: MINIMOOG, VOCODER, POLYMOOG, ROBODRUMS, a tracker and three songs. The vocoder sings in English.">
+<meta name="description" content="Four Kling Klang-style synths in one pack for fm1-dock on the FM-1 and the SMK-37: MINIMOOG, VOCODER, POLYMOOG, ROBODRUMS, a tracker and four songs. The vocoder sings in English.">
 <meta property="og:title" content="KLINGKLANG for the FM-1">
 <meta property="og:description" content="Four Kling Klang-style synths in one pack, and a vocoder that sings in English.">
 <meta property="og:image" content="https://joakimeriksson.github.io/fm1-klingklang/media/hero.jpg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=031">
 </head>
 <body>
 <header class="bar"><div class="wrap">
   <span class="name">KLINGKLANG</span>
-  <nav><a href="#synths">Synths</a><a href="#automat">AUTOMAT</a><a href="#songs">Songs</a><a href="#video">Video</a><a href="#install">Install</a><a href="words.html">Song words</a>
+  <nav><a href="#santas">Santas</a><a href="#synths">Synths</a><a href="#automat">AUTOMAT</a><a href="#songs">Songs</a><a href="#video">Video</a><a href="#install">Install</a><a href="words.html">Song words</a>
     <a href="https://github.com/joakimeriksson/fm1-klingklang">GitHub</a></nav>
 </div></header>
 
@@ -23,11 +23,29 @@
   <p class="lead">Four Kling Klang-style synths in one pack for the FM-1 and the SMK-37, a tracker that plays them all,
     and a vocoder that sings in English.</p>
   <div class="btns">
-    <a class="btn red" href="#install">Install</a>
+    <a class="btn red" href="#santas">Watch We Are the Santas</a>
+    <a class="btn" href="#install">Install 0.3.1</a>
     <a class="btn" href="#video">Watch how to play it</a>
     <a class="btn" href="words.html">Write its song words</a>
   </div>
 </div></div></div>
+
+<section id="santas"><div class="wrap">
+  <p class="edition">KLINGKLANG 0.3.1 · Sing-along · 2:20</p>
+  <h2>We Are the Santas</h2>
+  <p>Follow the robot choir through the snow. The keyboard plays the whole soundtrack, right down to the recorded laugh at 0:42.</p>
+  <video controls playsinline preload="none" width="1280" height="720" poster="media/santas.jpg" aria-label="We Are the Santas sing-along">
+    <source src="media/santas.mp4" type="video/mp4">
+    <track kind="captions" src="media/santas.vtt" srclang="en" label="English">
+  </video>
+  <div class="btns">
+    <a class="btn red" href="#songs">Send to keyboard</a>
+    <a class="btn" href="songs/santas.hbk" download>Download song (.hbk)</a>
+    <a class="btn" href="https://github.com/joakimeriksson/fm1-klingklang/releases/download/v0.3.1/We-Are-The-Santas.mp4">Download film (1080p)</a>
+  </div>
+  <p class="note"><a href="media/santas-031.mp3">Listen to the MP3</a> · <a href="words.html?song=santas">Write your own lyrics</a> ·
+    <a href="https://github.com/joakimeriksson/fm1-klingklang/releases/tag/v0.3.1">Release notes</a></p>
+</div></section>
 
 <section id="synths"><div class="wrap">
   <h2>Four synths, one pack</h2>
@@ -72,9 +90,10 @@
 </div></section>
 
 <section id="songs"><div class="wrap">
-  <h2>Three songs</h2>
+  <h2>Four songs</h2>
   <p>KLINGKLANG's own, written in the Kling Klang manner; none is a transcription of a record. MASCHINEN-ZEIT comes on the
-    unit with KLINGKLANG; <b>Send</b> puts a song on it over USB. All three sing in English.</p>
+    unit with KLINGKLANG; <b>Send</b> puts a song on it over USB. All four sing in English.</p>
+  <p><b>Back up your current KLINGKLANG song first.</b> Sending a song replaces it on the unit.</p>
   <div class="sendbar">
     <button class="btn red" id="connect">Connect</button>
     <select id="sport" hidden aria-label="MIDI port"></select>
@@ -82,6 +101,11 @@
   </div>
   <table>
     <tr><th>Song</th><th>Key, tempo</th><th>What plays</th></tr>
+    <tr><td><b>WE ARE THE SANTAS</b><br><button class="btn send" data-song="santas" data-title="WE ARE THE SANTAS" disabled>Send</button>
+      <span class="note"><a href="words.html?song=santas">your words</a> · <a href="songs/santas.hbk" download>.hbk</a></span></td>
+      <td>A minor, 120 BPM</td><td>Christmas bells, a robot choir and a midnight sleigh ride.
+      <a href="media/santas-031.mp3">Hear the recorded HO HO HO on 0.3.1</a>. The same song uses the English voice on 0.3.0.
+      <a href="#install">Get the new pack</a>.</td></tr>
     <tr><td><b>MASCHINEN-ZEIT</b><br><button class="btn send" data-song="maschinen-zeit" data-title="MASCHINEN-ZEIT" disabled>Send</button>
       <span class="note"><a href="words.html?song=maschinen-zeit">your words</a> · <a href="songs/maschinen-zeit.hbk" download>.hbk</a></span></td>
       <td>D minor, 112 BPM</td><td>MINIMOOG's and ROBODRUMS' own sequencers, POLYMOOG's strings, brass and vibes, and
@@ -116,27 +140,28 @@
 </div></section>
 
 <section id="install"><div class="wrap">
-  <h2>Install</h2>
+  <h2>Install KLINGKLANG 0.3.1</h2>
   <ol class="steps">
-    <li>Open <a href="https://joakimeriksson.github.io/fm1-dock/#install">fm1-dock's page</a> in Chrome or Edge with the
-      FM-1 or SMK-37 on USB, and press <em>Connect over USB</em>.</li>
-    <li>Pick the <b>KLINGKLANG</b> package and press <em>Install fm1-dock</em> (fm1-dock 1.1.0 or later). The unit
-      starts in KLINGKLANG with MASCHINEN-ZEIT. Your added synths, settings and presets stay.</li>
-    <li>Play: on the FM-1, <kbd>SEL</kbd> four times to the tracker, <kbd>GLO</kbd> for the song, <kbd>PLAY</kbd>.
-      On the SMK-37: <kbd>SCALE</kbd> four times, <kbd>GLOBE</kbd>, <kbd>SEQ PLAY</kbd>.</li>
-    <li>Your own words: write them on the <a href="words.html">song-words page</a> and send the song to the unit.</li>
+    <li>Connect your FM-1 or SMK-37 by USB. Open <a href="https://joakimeriksson.github.io/fm1-dock/#install">fm1-dock</a>
+      in Chrome or Edge and choose <em>Connect over USB</em>. Use fm1-dock 1.1 or later.</li>
+    <li><b>Back up your presets first.</b> Download <a href="https://github.com/joakimeriksson/fm1-klingklang/releases/download/v0.3.1/klingklang.dock">klingklang.dock</a>
+      and install it under <em>Your own module</em>. If space is tight, remove the previous KLINGKLANG after backing up.
+      Both releases show v3 on the unit.</li>
+    <li>Return to <a href="#songs">Songs</a>, connect and press <b>Send</b> beside We Are the Santas.
+      Or restore <a href="songs/santas.hbk" download>santas.hbk</a> from the Presets box in fm1-dock.
+      Switch to another module and back to KLINGKLANG. Leave EFFECT off.</li>
+    <li>On FM-1 press <kbd>SEL</kbd> four times, then <kbd>GLO</kbd> and <kbd>PLAY</kbd>.
+      On SMK-37 press <kbd>SCALE</kbd> four times, then <kbd>GLOBE</kbd> and <kbd>SEQ PLAY</kbd>.</li>
   </ol>
-  <p class="note">Already on fm1-dock 1.1 with another package? Add KLINGKLANG from the page's module catalog
-    instead. On 1.0.x the pack runs out of time on an FM-1: update first.</p>
-  <p class="note">Switch the EFFECT off while KLINGKLANG plays: four synths and an insert effect are too much for one
-    block. The 0.3.0 songs need the 0.3.0 pack.</p>
+  <p class="note">The song carries its own recording. On 0.3.0 the English voice sings the same lines.
+    <a href="https://github.com/joakimeriksson/fm1-klingklang/blob/v0.3.1/songs/recordings/README.md">Add your own recording</a>.</p>
 </div></section>
 
 <footer><div class="wrap">
   KLINGKLANG by Joakim Eriksson, GPL-3.0-only ·
   <a href="https://github.com/joakimeriksson/fm1-klingklang">github.com/joakimeriksson/fm1-klingklang</a> ·
   for <a href="https://github.com/joakimeriksson/fm1-dock">fm1-dock</a>. The English speaker's sounds are measured from
-  Kokoro-82M (Apache-2.0); its words are spelled with CMUdict (BSD-2-Clause). Pictures from fm1-emu.
+  Kokoro-82M (Apache-2.0); its words are spelled with CMUdict (BSD-2-Clause). Pictures from fm1-emu. Santa recording by <a href="https://bigsoundbank.com/santa-claus-oh-oh-oh-1-s2074.html">Joseph Sardin</a> (CC0).
 </div></footer>
 <script type="module" src="songs.js"></script>
 </body>

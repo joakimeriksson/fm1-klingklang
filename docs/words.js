@@ -6,6 +6,7 @@
 // for the VOCODER's screen; 8024 bytes in all). A line's spelling here is song.py's: each word from the dictionary
 // (cmu-codes.txt, tools/web_dict.py), ',' a pause.
 import { hbkPack, hbkUnpack } from "./dock.js";
+import { keepRecordings } from "./song-lpc.js";
 import { unit } from "./unit.js";
 
 const WORDS_AT = 6296, WLEN = 48, TEXT_AT = 7448, TLEN = 24, SIZE = 8024, CELLS_AT = 152;
@@ -115,20 +116,24 @@ const u = unit({ button: $("connect"), port: $("port"), status: $("ustatus"), on
 // the song with the lines as written now: each line's spelling and text in their places
 function build() {
   const d = song.d.slice();
+  let changed = 0;
   song.lines.forEach((l, i) => {
     const c = check(l), w = new TextEncoder().encode(c.code), t = new TextEncoder().encode(l.text.trim().toUpperCase());
+    if (!c.same) changed |= 1 << i;
     d.fill(0, WORDS_AT + i * WLEN, WORDS_AT + (i + 1) * WLEN);
     d.set(w, WORDS_AT + i * WLEN);
     d.fill(0, TEXT_AT + i * TLEN, TEXT_AT + (i + 1) * TLEN);
     d.set(t, TEXT_AT + i * TLEN);
   });
-  return d;
+  return keepRecordings(song.d, d, changed);
 }
 
 function say(text, cls = "") { $("status").className = `status ${cls}`; $("status").textContent = text; }
 
 $("download").addEventListener("click", () => {
-  const blob = new Blob([hbkPack([{ name: song.e.name, idx: song.e.idx, version: song.e.version, data: build() }])]);
+  let data;
+  try { data = build(); } catch (err) { return say(err.message, "bad"); }
+  const blob = new Blob([hbkPack([{ name: song.e.name, idx: song.e.idx, version: song.e.version, data }])]);
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `${song.name}-my-words.hbk` });
   a.click();
   URL.revokeObjectURL(a.href);

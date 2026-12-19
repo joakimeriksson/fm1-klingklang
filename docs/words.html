@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KLINGKLANG: song words</title>
 <meta name="description" content="Write the words KLINGKLANG's VOCODER sings in a song, and send the song to your FM-1 or SMK-37.">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=031">
 </head>
 <body>
 <header class="bar solid"><div class="wrap">
@@ -21,10 +21,12 @@
     where the song has it, and shows it on its screen. Each line is spelled with CMUdict, the same way as the songs
     that come with KLINGKLANG.</p>
 
+  <p class="note">In We Are the Santas, changing a HO HO HO line switches that line to the English voice. The other laughs keep their recording.</p>
   <div class="row">
     <label for="song">Song</label>
     <select id="song">
       <option value="maschinen-zeit">MASCHINEN-ZEIT</option>
+      <option value="santas">WE ARE THE SANTAS</option>
       <option value="automat">AUTOMAT</option>
       <option value="satellit">SATELLIT</option>
     </select>
@@ -61,6 +63,6 @@
   KLINGKLANG by Joakim Eriksson, GPL-3.0-only · words spelled with CMUdict (BSD-2-Clause) · sent with fm1-dock's
   <code>dock.js</code>.
 </div></footer>
-<script type="module" src="words.js"></script>
+<script type="module" src="words.js?v=031"></script>
 </body>
 </html>

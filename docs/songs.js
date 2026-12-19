@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// KLINGKLANG's page: Connect, then Send puts one of the three songs on the unit as it was (fm1-dock's bank write).
+// KLINGKLANG's page: Connect, then Send puts one of the songs on the unit as it was (fm1-dock's bank write).
 import { hbkUnpack } from "./dock.js";
 import { unit } from "./unit.js";
 
