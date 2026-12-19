@@ -3,6 +3,7 @@
 """Songs for the KLINGKLANG pack's tracker (fm1-dock modules/lib/pack.c), as .hbk files for `dock.py bank-put`.
 
   uv run --with cmudict tools/song.py [--no-text] [--song maschinen-zeit | automat | satellit] [-o build/klingklang-song.hbk]
+  uv run --with cmudict --with numpy --with scipy tools/song.py --song santas -o songs/santas.hbk
   uv run --with python-rtmidi ../fm1-dock/tools/dock.py bank-put songs/automat.hbk KLINGKLANG
 
 The tracker's four tracks play the pack's first four parts: MINIMOOG (1), VOCODER (2), POLYMOOG (3), ROBODRUMS (10).
@@ -417,7 +418,102 @@ def satellit():
     return s
 
 
-SONGS = {"maschinen-zeit": ("MASCHINEN-ZEIT", maschinen_zeit),
+def santas():
+    """WE ARE THE SANTAS (A minor, 120 BPM), this repository's own Christmas song in the Kling Klang manner: the robots
+    deliver the presents. Its chords, melodies and hook first came from a prompt to ACE Music (an ABC score with the
+    audio), reworked here for the pack; the words are ours. The chords fall round the circle, Am Dm | G C | F Bm7b5 |
+    E; VIBES ring the hook like bells, OCTAVE BASS in eighths, the machine beat.
+    A new voice for the VOCODER: it sings. In CUE its notes are only the pitch, so the tracker plays the melody
+    under the words, a note at a time, where the other songs hold a chord. The verses are the elves, one voice,
+    quick (CC 77 high); the chorus and the bridge are the Santas, at the speaker's own pace, a line on one low note. The
+    bridge counts the reindeer, each line twice. HO HO HO is Santa himself, a recording in the song on the chorus note. 70 bars, 2:20"""
+    s = Song(120, pks2=True, english=True)
+    s.lyrics = ["WE ARE THE SANTAS", "WE CHARGE OUR BATTERIES", "WE FLY AT MIDNIGHT", "WE CALCULATE THE TREES",
+                "WE ARE THE SANTAS", "WE ARE THE SANTAS", "HO HO HO", "WE ARE PROGRAMMED",
+                "WE LOAD THE PRESENTS", "ONE ZERO ONE ZERO", "WE SCAN THE CHIMNEYS", "WE COUNT THE SNOW",
+                "WE ARE THE SANTAS", "WE ARE THE SANTAS", "HO HO HO", "WE ARE PROGRAMMED",
+                "WE ARE THE SANTAS", "WE ARE THE SANTAS", "HO HO HO", "WE ARE PROGRAMMED",
+                "REINDEER NUMBER ONE", "REINDEER NUMBER TWO", "THE SLEIGH IS READY"]
+    b = Band(s)
+    QUICK, SANTA = 102, 64                      # CC 77: the elves' speed, and the Santas' (the speaker's own: slower
+                                                # than that, LPC grinds)
+
+    def sing(p, notes, line=None, row=None, two=False):   # notes: (row, MIDI note) of the melody, an octave down
+        for r, n in notes:
+            nn = (n - 12,)
+            s.cell(p, r, VC, nn, 127, (75, 127) if r == row else (75, 64 + line) if line is not None and r == notes[0][0] else None)
+
+    def bells(p, notes, patch=None, vel=74):     # the POLYMOOG's line: (row, note)
+        for i, (r, n) in enumerate(notes):
+            s.cell(p, r, PM, (n,), vel, pc(patch) if patch and i == 0 else None)
+    BASS = {1: (33, 45, 33, 45, 38, 50, 38, 50), 2: (31, 43, 31, 43, 36, 48, 36, 48),
+            3: (29, 41, 29, 41, 35, 47, 35, 47), 4: (28, 40, 28, 40, 28, 40, 28, 40)}
+    # 0 the start and the end: the set-up (Band), no beat; an A minor bell chord, the hook's first note at the bar's end
+    b.setup(0, echo=(50, 122, 55), mix={MM: 34, VC: 127, PM: 30, RD: 38})   # (the voice over the band)
+    # the VOCODER's first rows, Band's in another order: PLAY's start has it say its own phrase, so silent and hushed
+    # first (as robots_start); then LPC ROBOT, the clearest words (a program change sets the patch's KEYS too, so CUE
+    # after it); the balance's volume at row 4, the lines from the first
+    for r, cc in ((0, (7, 0)), (1, (T_PC, LPC_ROBOT)), (2, (76, 127)), (3, (123, 0)), (5, (75, 126))):
+        s.cell(0, r, VC, (), cc=cc)
+    s.cell(0, 10, VC, (), cc=(77, QUICK))
+    # and the song's ending (the order's last entry, and the first bar again when it loops): everything stops on the
+    # downbeat (the beat and the bass off), an eighth later the bells strike A minor over DEEP SWELL's low A, and
+    # ring out before the pickup (the POLYMOOG's volume first, so the chord is as loud at the start as at the end)
+    s.cell(0, 0, MM, (), cc=(RUN, 0), off=True); s.cell(0, 0, RD, (), cc=(RUN, 0), off=True)
+    s.cell(0, 0, PM, (), cc=(7, b.mix[PM]))
+    s.cell(0, 2, PM, (57, 64, 69), 84, pc("VIBES"))
+    s.cell(0, 2, MM, (33 + 12,), 90, mpc("DEEP SWELL"))
+    bells(0, ((14, 76),))                       # the pickup into the hook
+    # 1..4 the hook over the four chords: falling in the sequence E A F E D C | D G E D C B | C F D C B A | G# A B
+    hook = {1: ((0, 76), (4, 69), (8, 77), (10, 76), (12, 74), (14, 72)),
+            2: ((0, 74), (4, 67), (8, 76), (10, 74), (12, 72), (14, 71)),
+            3: ((0, 72), (4, 65), (8, 74), (10, 72), (12, 71), (14, 69)),
+            4: ((0, 68), (4, 69), (8, 71))}
+    for p in (1, 2, 3, 4):
+        b.beat(p, full=p == 4); b.bass(p, BASS[p], "OCTAVE BASS" if p in (1, 4) else None)
+        bells(p, hook[p], "VIBES" if p == 4 else None)
+    s.cell(4, 14, VC, (), cc=(77, QUICK))       # (after the bridge: the elves' speed again, before a chorus sets it)
+    # 5..8 the verse, the elves: E E E F F | answer | C C C D D D | answer, a line on the first and the third bar
+    vb = {5: 1, 6: 2, 7: 3, 8: 4}
+    for p in (5, 6, 7, 8):
+        b.beat(p, light=True, fill=p == 8); b.bass(p, BASS[vb[p]])
+    s.cell(5, 0, VC, (), cc=(77, QUICK))
+    sing(5, ((2, 64), (4, 64), (6, 64), (8, 65), (10, 65)), row=2); s.cell(5, 14, VC, off=True)
+    bells(6, ((2, 71), (4, 72), (6, 74), (8, 79), (12, 77)), vel=66)
+    sing(7, ((2, 60), (4, 60), (6, 60), (8, 62), (10, 62), (12, 62)), row=2)
+    s.cell(8, 4, VC, off=True)
+    bells(8, ((2, 68), (4, 69), (6, 71), (8, 76), (12, 74)), vel=66)
+    # 9..12 the chorus, the Santas: A . F E E | D D | C . D C C | B B, the bells answering in the gaps
+    for p in (9, 10, 11, 12):
+        b.beat(p, full=True); b.bass(p, BASS[p - 8])
+    # (the Santas chant on one low note a line: a pitch moving under a word blurs it, and HO HO HO most of all)
+    sing(9, ((0, 57),), row=0, two=True); s.cell(9, 1, VC, (), cc=(77, SANTA))
+    s.cell(10, 8, VC, off=True)
+    bells(10, ((6, 67), (8, 76), (10, 74), (12, 72), (14, 71)), vel=70)
+    sing(11, ((0, 53),), row=0, two=True)
+    s.cell(12, 8, VC, off=True)
+    bells(12, ((6, 64), (8, 72), (10, 71), (12, 69), (14, 68)), vel=70)
+    # 13..15 the bridge, no beat: F, C, Dm, two bars each, the ORCHESTRON held, the Santas counting the reindeer
+    for p, chord, root, notes, line in ((13, (53, 57, 60), 29, ((0, 57), (4, 57), (8, 57), (10, 59), (14, 60)), 20),
+                                        (14, (52, 55, 60), 36, ((0, 55), (4, 55), (8, 55), (10, 62), (14, 64)), 21),
+                                        (15, (53, 57, 62), 38, ((0, 74), (4, 74), (6, 74), (10, 74)), 22)):
+        s.cell(p, 0, PM, chord, 50, pc("ORCHESTRON") if p == 13 else None)
+        for r in (0, 8):
+            s.cell(p, r, MM, (root + 12,), 100, mpc("DEEP SWELL") if p == 13 and r == 0 else None)
+        sing(p, notes, line=line, two=True)
+        s.cell(p, 1, VC, (), cc=(77, SANTA))
+        for r in (4, 12): s.cell(p, r, RD, (CLAVE,), 70)
+    s.cell(1, 0, PM, hook[1][0][1:], 74, pc("VIBES"))   # (the bells again after the bridge)
+    s.cell(1, 0, MM, (BASS[1][0] + 12,), 100, mpc("OCTAVE BASS"))
+    hook4, verse, chorus = [1, 2, 3, 4], [5, 6, 7, 8] * 2, [9, 10, 11, 12] * 2
+    s.order = ([0] + hook4 * 2 + verse + chorus + hook4 + verse + chorus + [13, 13, 14, 14, 15, 15, 4, 4]
+               + chorus + hook4 * 2 + [0])
+    balance(s, 0, {t: v for t, v in b.mix.items() if t != PM})   # (the POLYMOOG's at row 0)
+    return s
+
+
+SONGS = {"santas": ("WE ARE THE SANTAS", santas),
+         "maschinen-zeit": ("MASCHINEN-ZEIT", maschinen_zeit),
          "automat": ("AUTOMAT", automat),
          "satellit": ("SATELLIT", satellit)}
 
@@ -438,9 +534,21 @@ def main():
     ap.add_argument("-o", default="build/klingklang-song.hbk")
     ap.add_argument("--no-text", action="store_true", help="without the words as written (576 bytes less; the "
                     "VOCODER's screen shows SONG WORD and a number)")
+    ap.add_argument("--clip", action="append", metavar="LINES=WAV",
+                    help="attach a WAV to one or more 1-based lyric lines, e.g. 7,15,19=ho.wav (repeatable)")
+    ap.add_argument("--speech-only", action="store_true", help="omit the song's default recordings")
     a = ap.parse_args()
     title, make = SONGS[a.song]
     data = make().bytes(not a.no_text)
+    specs = a.clip
+    if not specs and not a.speech_only and a.song == "santas":
+        specs = ["7,15,19=" + str(Path(__file__).resolve().parents[1] / "songs/recordings/ho-ho-ho.wav")]
+    if specs:
+        import song_lpc
+        try:
+            data = song_lpc.add(data, specs)
+        except (ValueError, OSError) as exc:
+            ap.error(str(exc))
     Path(a.o).parent.mkdir(parents=True, exist_ok=True)
     Path(a.o).write_bytes(hbk("KLINGKLANG", data))
     print(f"{a.o}: {title}, {len(data)} bytes")
