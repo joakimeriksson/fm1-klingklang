@@ -97,7 +97,6 @@ button.send { padding: 0.35em 1em; margin: 0.4em 0.6em 0.2em 0; }
 
 #santas { background: linear-gradient(160deg, #121c2c, var(--bg) 75%); }
 #santas .wrap { max-width: 1016px; }
-#santas video { display: block; width: 100%; height: auto; border-radius: 10px; background: #000; }
 #santas .edition { color: var(--amber); font: 600 0.9rem var(--mono); letter-spacing: 0.05em; }
 #santas .note { margin: 1.2em 0 0; }
 @media (max-width: 900px) {
