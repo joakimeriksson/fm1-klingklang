@@ -13,7 +13,7 @@
 #ifndef MM_ENGINE_H
 #define MM_ENGINE_H
 #include <stdint.h>
-#include "kk_dsp.h"
+#include "../lib/kk_dsp.h"
 #include "kk_seq.h"
 
 enum { MM_LO, MM_32, MM_16, MM_8, MM_4, MM_2 };                            /* a range */

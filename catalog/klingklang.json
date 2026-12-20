@@ -17,8 +17,8 @@
    "sequencer"
   ],
   "voices": "1 (mono), with its sequencer",
-  "songs": "twenty patches (sweeps, ring modulator, wind, zaps), six sequences for its Synthanorma, and four of your own",
-  "description": "A Minimoog Model D with the Synthanorma-style step sequencer that drove Kling Klang's bass: three oscillators with their ranges and six waves, OSC 3 as an LFO, the mixer with noise and the output looped back, the 24 dB ladder with emphasis and keyboard control, two contours with the DECAY switch, glide, the modulation wheel; up to 32 steps that the keys transpose; a ring modulator (OSC 1 x OSC 2) and twenty patches, among them resonant sweeps, ring-modulated bells and hits, wind and zaps.",
+  "songs": "23 patches (sweeps, ring modulator, wind, zaps), six sequences for its Synthanorma, and four of your own",
+  "description": "A Minimoog Model D with the Synthanorma-style step sequencer that drove Kling Klang's bass: three oscillators with their ranges and six waves, OSC 3 as an LFO, the mixer with noise and the output looped back, the 24 dB ladder with emphasis and keyboard control, two contours with the DECAY switch, glide, the modulation wheel; up to 32 steps that the keys transpose; a ring modulator (OSC 1 x OSC 2) and 23 patches, among them resonant sweeps, ring-modulated bells and hits, wind and zaps.",
   "save": "Press SAVE once: the patch goes to its USER slot (from a factory patch to USER 1). On the SEQ pages SAVE saves the sequence instead.",
   "file": "minimoog.dock",
   "source": "modules/minimoog, fm1-klingklang",
@@ -80,7 +80,7 @@
    "strings"
   ],
   "voices": "6",
-  "songs": "nine patches after the 203a's presets and an Orchestron choir",
+  "songs": "12 patches after the 203a's presets and an Orchestron choir",
   "description": "A Polymoog 203a: every key its own voice with its own filter and contours, velocity sensitive, two oscillator banks, the three resonators, and a stereo ensemble for the floating synthetic violin of the Man-Machine sessions; a tape echo (CC 91 level, 92 time, 95 repeats) and an Orchestron-style choir.",
   "save": "Press SAVE once: the patch goes to its USER slot (from a factory patch to USER 1).",
   "file": "polymoog.dock",
@@ -143,16 +143,16 @@
    "songs"
   ],
   "voices": "four synths at once: MINIMOOG, VOCODER, POLYMOOG, ROBODRUMS",
-  "songs": "Four songs including WE ARE THE SANTAS with a recorded laugh, MASCHINEN-ZEIT, AUTOMAT and SATELLIT (.hbk: the page's Presets box, Restore from a file)",
-  "description": "The four as one module, each on its own MIDI channel (MINIMOOG 1, VOCODER 2, POLYMOOG 3, ROBODRUMS 10), with fm1-dock's tracker playing them: patterns, a song, the vocoder's words. Three songs come with it, in the Kling Klang manner: load one with the page's Presets box (Restore from a file), pick another module and KLINGKLANG again, then SEL (the SMK-37's SCALE) to the tracker, GLO (GLOBE) for the song, PLAY.",
+  "songs": "The Robots keyboard study (demo and play-along), WE ARE THE SANTAS with a recorded laugh, MASCHINEN-ZEIT, AUTOMAT and SATELLIT (.hbk: the page's Presets box, Restore from a file)",
+  "description": "The four as one module, each on its own MIDI channel (MINIMOOG 1, VOCODER 2, POLYMOOG 3, ROBODRUMS 10), with fm1-dock's tracker playing them: patterns, a song, the vocoder's words. Load a song with the page's Presets box (Restore from a file), pick another module and KLINGKLANG again, then SEL (the SMK-37's SCALE) to the tracker, GLO (GLOBE) for the song, PLAY.",
   "save": "SAVE on the tracker's page saves the song.",
   "file": "klingklang.dock",
   "source": "modules/klingklang, fm1-klingklang",
-  "original": "https://github.com/joakimeriksson/fm1-klingklang/tree/v0.3.1/modules/klingklang",
+  "original": "https://github.com/joakimeriksson/fm1-klingklang/tree/v0.3.2/modules/klingklang",
   "links": [
    {
     "label": "source",
-    "url": "https://github.com/joakimeriksson/fm1-klingklang/tree/v0.3.1/modules/klingklang"
+    "url": "https://github.com/joakimeriksson/fm1-klingklang/tree/v0.3.2/modules/klingklang"
    },
    {
     "label": "songs",

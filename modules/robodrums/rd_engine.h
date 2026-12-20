@@ -9,7 +9,7 @@
 #ifndef RD_ENGINE_H
 #define RD_ENGINE_H
 #include <stdint.h>
-#include "kk_dsp.h"
+#include "../lib/kk_dsp.h"
 #include "kk_seq.h"
 
 #define RD_VOICES 9

@@ -14,7 +14,7 @@
 #ifndef VC_ENGINE_H
 #define VC_ENGINE_H
 #include <stdint.h>
-#include "kk_dsp.h"
+#include "../lib/kk_dsp.h"
 #include "vc_tables.h"
 
 #define VC_VOICES 4

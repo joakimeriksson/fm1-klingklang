@@ -28,11 +28,11 @@ static const pm_patch_t PM_PATCHES[] = {
     /* a choir as on a tape-replay Orchestron: slow, breathy, its formants on the resonators */
     { PM_PULSE, PM_PULSE, 20, 30, 40, 15, 5, 50,    62, 60, 100, 70,  60, 60, 90, 60,
       50, 10, 80, 1,              32, 52, 72, 70,   40, 70, 85, 78, "ORCHESTRON" },
-    /* the beeps over the drone at the start of "The Robots": a high pling, a square ring-modulated by a sine a tritone
-     * over it (WAVE 2 RING, DETUNE 24: the most out-of-tune sidebands), a short decay; and a buzz, a narrow pulse
-     * through the voice filter at ~1.6 kHz with some resonance, the resonators lifting 2.5 to 5 kHz (play D3) */
-    { PM_PULSE, PM_RING, 24, 50,  88, 20, 20, 100,  0, 45, 0, 25,     0, 35, 0, 25,
-      0, 0, 0, 1,                 0, 0, 0, 0,       0, 0, 0, 70, "ROBO BEEP" },
+    /* A fixed ~1.48 kHz pulse carrier. A 10 Hz modulator makes the rapid flutter; the three chirps use
+     * modulators near 233, 740 and 140 Hz. Only the sidebands sound. */
+    { PM_PULSE, PM_RING_FIXED, 90, 30,  72, 10, 4, 0,  13, 49, 48, 47,  0, 39, 0, 34,
+      0, 0, 60, 1,                      64, 76, 82, 28,  0, 0, 0, 58, "ROBO BEEP" },
+    /* A narrow pulse through the voice filter at ~1.6 kHz with some resonance and lifted 2.5 to 5 kHz (play D3). */
     { PM_PULSE, PM_OFF, 0, 10,    62, 45, 0, 0,     22, 60, 100, 35,  0, 50, 100, 30,
       0, 0, 0, 1,                 79, 87, 96, 60,   0, 0, 0, 35, "ROBO BUZZ" },
     /* a lead to play over a groove (the play-along's): two pulses a little apart, its filter snapping open on each

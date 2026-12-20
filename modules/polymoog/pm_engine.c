@@ -92,6 +92,7 @@ PM_HOT void pm_render(pm_t *m, int32_t *out, uint32_t n)
 {
     const pm_patch_t *p = &m->patch;
     uint32_t i, j, k;
+    uint32_t fixed_carrier = p->wave2 == PM_RING_FIXED ? kk_inc_note((int32_t)p->detune * Q16) : 0;
     int32_t pw = (int32_t)(p->pw < 5u ? 5u : p->pw > 50u ? 50u : p->pw) * 655, det = p->wave2 == PM_RING ? (int32_t)p->detune * (Q16 / 4) : (int32_t)p->detune * 16;   /* up to 25 cents (RING: semitones) */
     int32_t damp = 2 * Q16 - (int32_t)p->reso * 1220, env_amt = (int32_t)p->env_amt * (72 * Q16 / 100);
     int32_t cut = 30 * Q16 + (int32_t)p->cutoff * (96 * Q16 / 100), kbd = (int32_t)p->kbd * 655;
@@ -114,10 +115,12 @@ PM_HOT void pm_render(pm_t *m, int32_t *out, uint32_t n)
         for (k = 0; k < PM_VOICES; k++) {
             pm_voice_t *v = &m->v[k];
             int32_t nq, fq, cn;
+            uint32_t flutter;
             if (!v->ae.stage) continue;
             nq = (int32_t)v->note * Q16 + oct + KK_MUL(lfo, vib, 20);
-            v->inc1 = kk_inc_note(nq);
-            v->inc2 = kk_inc_note(nq + det);
+            flutter = fixed_carrier && nq < 12 * Q16;
+            v->inc1 = fixed_carrier ? fixed_carrier : kk_inc_note(nq);
+            v->inc2 = kk_inc_note(fixed_carrier ? nq : nq + det);
             cn = cut + KK_MUL(nq - 60 * Q16, kbd, 16) + KK_MUL(v->fe.level >> 14, env_amt, 16)
                + KK_MUL(Q16 - v->vel, -12 * Q16, 16);   /* a softer key, a darker note */
             /* (~11.2 kHz at most, f 0.80: run twice, the SVF is stable while f * f + 2 f damp < 4, which at RESON 0,
@@ -127,12 +130,23 @@ PM_HOT void pm_render(pm_t *m, int32_t *out, uint32_t n)
             for (j = 0; j < len; j++) {
                 int32_t o1, o2, a;
                 o1 = p->wave1 == PM_SAW ? kk_saw(v->ph1, v->inc1) : p->wave1 == PM_PULSE ? kk_pulse(v->ph1, v->inc1, pwq) - pdc : 0;
-                o2 = p->wave2 == PM_SAW ? kk_saw(v->ph2, v->inc2) : p->wave2 == PM_PULSE ? kk_pulse(v->ph2, v->inc2, pwq) - pdc
-                   : p->wave2 == PM_RING ? KK_MUL(o1, kk_sin(v->ph2), 20) : 0;   /* the ring: OSC 1's sum and difference
-                                                                                  * tones with the sine, beside OSC 1 */
+                if (p->wave2 == PM_RING || fixed_carrier) {
+                    int32_t mod = kk_sin(v->ph2);
+                    if (flutter) {             /* sub-audio modulation: short pulses at the sine's positive and negative peaks */
+                        int32_t power = KK_MUL(mod, mod, 20);
+                        power = KK_MUL(power, power, 20);
+                        power = KK_MUL(power, power, 20);
+                        power = KK_MUL(power, power, 20);
+                        mod = KK_MUL(mod, power, 20);
+                    }
+                    o2 = KK_MUL(o1, mod, 20);
+                } else {
+                    o2 = p->wave2 == PM_SAW ? kk_saw(v->ph2, v->inc2)
+                       : p->wave2 == PM_PULSE ? kk_pulse(v->ph2, v->inc2, pwq) - pdc : 0;
+                }
                 v->ph1 += v->inc1;
                 v->ph2 += v->inc2;
-                kk_svf_run(&v->f, (o1 + o2) >> 1, fq, damp);
+                kk_svf_run(&v->f, (fixed_carrier ? o2 : o1 + o2) >> 1, fq, damp);
                 kk_env_run(&v->fe);
                 a = kk_env_run(&v->ae);
                 buf[j] += KK_MUL(KK_MUL(v->f.lp, a >> 10, 20), v->vel, 16);

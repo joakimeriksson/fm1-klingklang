@@ -82,16 +82,16 @@ static const mm_patch_t MM_PATCHES[] = {
      * cents sharp: the slow beat, a wide pulse an octave over) under a strong resonant peak that the contour carries down from ~4 kHz to ~350 Hz over three
      * seconds (its decay at 100: ~16 semitones a second), coming in and going in ~35 ms (play D2; fitted to the
      * record's spectrogram, both passes); the sequence bass: a 16' triangle and an 8' sharktooth through
-     * a sharp resonant peak at ~1.18 kHz (EMPHASIS 95, KEYBD off: a hard formant ~16-19 dB over its neighbours), a small
-     * contour letting it drop to ~1.03 kHz as the note fades; staccato (fitted to the record's peak at 10, 40, 80 ms) */
+     * a sharp resonant peak (EMPHASIS 95, KEYBD off), with a quick filter contour and a little noise for the bright
+     * transient. The amplitude contour falls quickly so both strikes in a pair are distinct. */
     { MM_8, MM_SAW, 0, 0,         MM_8, MM_SAW, 7, 50,       MM_8, MM_TRI, 7, 1,        0, 0, 6, 0,
       36, 100, 90, 0,             96, 60, 100, 0,            30, 50, 100, 0,             0, 0, 0, 0,
       80, 0, 2, 0, "ROBO ZAP" },
     { MM_8, MM_WIDE, 65, 0,       MM_16, MM_SQUARE, 7, 58,   MM_4, MM_WIDE, 7, 1,       100, 100, 0, 0,
       18, 89, 97, 0,              0, 100, 1, 1,              38, 40, 100, 1,            0, 0, 0, 0,
       20, 0, 2, 0, "ROBO DRONE" },
-    { MM_16, MM_TRI, 100, 0,      MM_8, MM_SHARK, 7, 50,     MM_32, MM_SQUARE, 7, 1,    67, 0, 0, 0,
-      59, 95, 6, 0,               0, 45, 0, 1,               4, 58, 8, 1,               0, 0, 0, 0,
+    { MM_16, MM_TRI, 100, 0,      MM_8, MM_SHARK, 7, 50,     MM_32, MM_SQUARE, 7, 1,    67, 0, 12, 0,
+      59, 95, 58, 0,              0, 39, 0, 1,               4, 52, 0, 1,               0, 0, 0, 0,
       100, 30, 2, 0, "ROBO SEQ" },
 };
 #define MM_N_PATCHES ((uint32_t)(sizeof MM_PATCHES / sizeof MM_PATCHES[0]))

@@ -12,4 +12,5 @@ tools/dock.sh $MODS klingklang                 # (the pack: an fm1-dock whose hb
 mkdir -p build/pack
 for m in $MODS klingklang; do cp "$D/build/modules/$m.dock" build/pack/; done
 cp catalog/klingklang.json songs/*.hbk build/pack/   # (the songs: the page's Presets box restores them)
+python3 tools/check_robots.py build/pack
 (cd build/pack && shasum -a 256 *.dock *.hbk > SHA256SUMS && cat SHA256SUMS)
