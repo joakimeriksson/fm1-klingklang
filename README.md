@@ -13,7 +13,7 @@ its own module, so you can add one, two or all four.
 
 [Try the short **The Robots** study on FM-1 or SMK-37](https://joakimeriksson.github.io/fm1-klingklang/#robots).
 Choose the [demo](docs/songs/robots-demo.hbk) for the full lead or the [play-along](docs/songs/robots-play-along.hbk)
-to play the hook yourself. Both use the combined 0.3.1 pack and loop after about 1:43. **Back up KLINGKLANG bank 0
+to play the hook yourself. Both require the upcoming Robots pack and loop after about 1:43. **Back up KLINGKLANG bank 0
 before sending either file.** The study approximates the opening through the first chorus using synthesized sounds.
 Music by Ralf Hütter, Florian Schneider and Karl Bartos.
 
