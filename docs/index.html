@@ -90,32 +90,63 @@
 <section id="songs"><div class="wrap">
   <h2 id="robots">The Robots</h2>
   <p class="edition">Short keyboard study · 1:43 · 115 BPM · FM-1 and SMK-37</p>
-  <p>Hear the opening through the first chorus, then take over the melody. <b>Install <a href="#install">KLINGKLANG 0.3.2</a> first</b> for the correct sweeps, bleeps and bass. If you tried the preview, download the new bank too.
-    Music by Ralf Hütter, Florian Schneider and Karl Bartos.</p>
-  <p><b>Back up your current KLINGKLANG song first.</b> Sending a song replaces it on the unit.</p>
+  <p>Start with the demo to hear all four parts. Then send the play-along and play the lead yourself.
+    The keyboard handles the bass, drums, robot voice and chorus replies.</p>
+  <h3>1 · Set up the keyboard</h3>
+  <p>Connect by USB in Chrome or Edge. <b>Back up your presets first.</b> Each song replaces KLINGKLANG bank 0.
+    In <a href="https://joakimeriksson.github.io/fm1-dock/" target="_blank" rel="noopener">fm1-dock</a> 1.1 or later,
+    install the combined <a href="https://github.com/joakimeriksson/fm1-klingklang/releases/download/v0.3.2/klingklang.dock">KLINGKLANG 0.3.2 pack</a>
+    under <b>Your own module</b>. Already on 0.3.2? Skip installation.</p>
+  <h3>2 · Connect here and send one song</h3>
   <div class="sendbar">
     <button class="btn red" id="connect">Connect</button>
     <select id="sport" hidden aria-label="MIDI port"></select>
     <div id="sstatus" class="status note">Chrome or Edge, the unit on USB with fm1-dock 1.1 or later and KLINGKLANG on it.</div>
   </div>
-  <div class="btns">
-    <button class="btn send" data-song="robots-demo" data-title="THE ROBOTS · DEMO" disabled>Send demo</button>
-    <a class="btn" href="songs/robots-demo.hbk" download>Download demo (.hbk)</a>
-    <button class="btn send" data-song="robots-play-along" data-title="THE ROBOTS · PLAY-ALONG" disabled>Send play-along</button>
-    <a class="btn" href="songs/robots-play-along.hbk" download>Download play-along (.hbk)</a>
+  <div class="robot-pair">
+    <div><b>Demo</b> · Listen to the whole arrangement.<br>
+      <button class="btn send" data-song="robots-demo" data-title="THE ROBOTS · DEMO" disabled>Send demo</button>
+      <a href="songs/robots-demo.hbk" download>Download .hbk</a>
+      <p class="robot-film"><a href="https://github.com/joakimeriksson/fm1-klingklang/releases/download/v0.3.2/Robots-Demo.mp4">↓ 3D demo · 1:43 (MP4)</a></p></div>
+    <div><b>Play-along</b> · Take the lead at 0:47.<br>
+      <button class="btn send" data-song="robots-play-along" data-title="THE ROBOTS · PLAY-ALONG" disabled>Send play-along</button>
+      <a href="songs/robots-play-along.hbk" download>Download .hbk</a>
+      <p class="robot-film"><a href="https://github.com/joakimeriksson/fm1-klingklang/releases/download/v0.3.2/Robots-Play-Along.mp4">↓ 3D play-along · 1:53 (MP4)</a></p></div>
   </div>
-  <p>Choose one version. Use <b>Connect</b> and <b>Send</b> here or restore the downloaded file in fm1-dock under
-    <b>Presets</b>. Select KLINGKLANG and leave EFFECT off.</p>
-  <p>From MINIMOOG, press <b>SEL ×4</b> on FM-1 or <b>SCALE ×4</b> on SMK-37. For the play-along, keep REC off
-    and turn SELECT (K2) to track 3, POLYMOOG. Press <b>GLO → PLAY</b> on FM-1 or <b>GLOBE → SEQ PLAY</b> on SMK-37.
-    Press the play button again to stop the loop.</p>
-  <p><b>Your part starts at 0:47.</b> Play short notes on the marked eighths. Repeat these two bars four times,
-    then once more at 1:37. The answer is shown an octave lower to fit the FM-1.</p>
-  <pre aria-label="Two bars of eighth notes">      1  &amp;  2  &amp;  3  &amp;  4  &amp;
-Call  D4 ·  ·  D4 F4 D4 ·  ·
-Reply F4 ·  G4 C5 A4 ·  ·  ·</pre>
-  <h2>Four original songs</h2>
-  <p>MASCHINEN-ZEIT comes with KLINGKLANG. Use the same USB connection to send any of these songs.</p>
+  <p class="note">For a manual transfer, download one .hbk file and use <b>Presets → Restore from a file</b> in fm1-dock.</p>
+  <h3>3 · Start the song</h3>
+  <p>Switch away and back to KLINGKLANG. Start on MINIMOOG with EFFECT and REC off.</p>
+  <div class="robot-pair">
+    <div><h3>FM-1</h3>
+      <ol><li>Press <kbd>SEL</kbd> four times to open the tracker.</li>
+      <li><b>Play-along only</b> · Turn <kbd>SELECT</kbd> to track 3, POLYMOOG.</li>
+      <li>Press <kbd>GLO</kbd>, then <kbd>PLAY</kbd>.</li></ol></div>
+    <div><h3>SMK-37</h3>
+      <ol><li>Press <kbd>SCALE</kbd> four times to open the tracker.</li>
+      <li><b>Play-along only</b> · Turn <kbd>K2</kbd> to track 3, POLYMOOG.</li>
+      <li>Press <kbd>GLOBE</kbd>, then <kbd>SEQ PLAY</kbd>.</li></ol></div>
+  </div>
+  <p>Press the same play button again to stop the loop. <b>Wrong sounds?</b> Listen for rising sweeps, a low drone
+    and three chirps. Older packs also display v3. If the sounds are missing, install 0.3.2 and resend the song.</p>
+  <h3>4 · Learn the two-bar hook</h3>
+  <p>Start on D4, the white key just right of middle C. Count “one and two and three and four and”.
+    Play each note short and rest on the dots. Repeat both bars four times at <b>0:47</b>, then once at <b>1:37</b>
+    on the song clock. In the play-along movie the first note arrives at 0:56 after setup.</p>
+  <div class="robot-practice">
+    <div class="robot-count"><b>Beat</b><span>1</span><span>&amp;</span><span>2</span><span>&amp;</span><span>3</span><span>&amp;</span><span>4</span><span>&amp;</span></div>
+    <div class="robot-count"><b>Call</b><span>D4</span><span>·</span><span>·</span><span>D4</span><span>F4</span><span>D4</span><span>·</span><span>·</span></div>
+    <div class="robot-count"><b>Reply</b><span>F4</span><span>·</span><span>G4</span><span>C5</span><span>A4</span><span>·</span><span>·</span><span>·</span></div>
+    <audio id="robot-audio" loop preload="none" src="media/robots-hook.wav"></audio>
+    <div class="btns"><button class="btn" id="robot-loop">Play practice loop</button>
+      <label><input id="robot-slow" type="checkbox"> Half speed</label>
+      <span class="note" role="status" id="robot-status">Browser audio only</span></div>
+  </div>
+  <p>The grid shows the compact FM-1 fingering for both keyboards. To match the demo audio, play the reply one octave higher
+    with <b>F5 G5 C6 A5</b>. Stop the practice loop before starting your keyboard.</p>
+  <p class="note">Music by Ralf Hütter, Florian Schneider and Karl Bartos. Short synthesized study performed in the FM-1 emulator.</p>
+  <script type="module" src="robots.js"></script>
+  <h2 id="original-songs">Four original songs</h2>
+  <p>MASCHINEN-ZEIT comes with KLINGKLANG. Use <a href="#connect">Connect</a> above and send any of these songs.</p>
   <table>
     <tr><th>Song</th><th>Key, tempo</th><th>What plays</th></tr>
     <tr><td><b>WE ARE THE SANTAS</b><br><button class="btn send" data-song="santas" data-title="WE ARE THE SANTAS" disabled>Send</button>

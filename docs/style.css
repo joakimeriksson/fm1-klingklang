@@ -120,4 +120,17 @@ button.send { padding: 0.35em 1em; margin: 0.4em 0.6em 0.2em 0; }
   .lines td.i { width: 2em; }
 }
 #robots { scroll-margin-top: 6rem; }
-#songs pre { font: 600 clamp(.78rem, 3.4vw, 1.05rem)/1.7 var(--mono); color: var(--amber); overflow-x: auto; margin-bottom: 2rem; }
+#songs .wrap > h3, #songs .wrap > h2:not(:first-child) { margin-top: 1.6em; }
+.robot-pair { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,360px),1fr)); gap: 16px; margin-bottom: 1em; }
+.robot-pair > div, .robot-practice { border: 1px solid var(--line); padding: 18px; background: var(--panel); border-radius: 10px; }
+.robot-pair ol { padding-left: 1.3em; margin: 0; }
+.robot-pair li + li { margin-top: .5em; }
+.robot-pair kbd { white-space: nowrap; }
+.robot-pair a { display: inline-block; font-size: .9rem; }
+.robot-practice { max-width: 760px; margin-bottom: 1em; padding: clamp(8px,2vw,18px); }
+.robot-count { display: grid; grid-template-columns: 3.8em repeat(8,1fr); gap: 3px; align-items: center; margin-bottom: 3px; font: 600 clamp(.75rem,3.2vw,1.08rem) var(--mono); }
+.robot-count span { color: var(--amber); text-align: center; background: #22222b; padding: .6em 0; border-radius: 4px; }
+.robot-count:first-child span { color: var(--dim); background: transparent; }
+.robot-count .now { color: var(--bg); background: var(--amber); }
+.robot-practice .btns { align-items: center; margin: 1rem 0 0; }
+.robot-pair .robot-film { border-top: 1px solid var(--line); margin: .65em 0 0; padding-top: .65em; }
