@@ -160,10 +160,11 @@ does the rest, so it builds only with an fm1-dock that has packs ([fm1-dock #157
 `tools/dock.sh` passes it over otherwise. Inside the pack the four start from their defaults (no USER slots), and
 there are no part levels yet. In fm1-emu, all four playing: 60 % of a block at worst, no overruns.
 
-**Three songs for it**, all this repository's own, in the Kling Klang manner (none a transcription of a record):
+**Four songs for it**, all this repository's own, in the Kling Klang manner (none a transcription of a record):
 
 | Song | Key, tempo | What plays |
 |---|---|---|
+| `songs/santas.hbk` WE ARE THE SANTAS | A minor, 120 BPM, 2:20 | The song carries a recorded laugh for KLINGKLANG 0.3.1. On 0.3.0 the English voice sings the same lines. [Add your own recording](songs/recordings/README.md). |
 | `songs/maschinen-zeit.hbk` MASCHINEN-ZEIT | D minor, 112 BPM | ROBODRUMS' and MINIMOOG's own sequencers on the tracker's clock, POLYMOOG's strings, brass and vibes, the VOCODER singing English words in LPC mode |
 | `songs/automat.hbk` AUTOMAT | A minor, 118 BPM, 1:58 | a vending machine counting in ones and noughts: CALC BLEEPs, RING HITs, ROBO SWEEP's bass, VIBES off the beat, a HARPSI hook in the echo, three verses and "Automat" |
 | `songs/satellit.hbk` SATELLIT | E minor, 100 BPM, 1:55 | a satellite circling in the dark: WIND NOISE, VIBES signals in the echo, OCTAVE BASS, the ORCHESTRON's choir, ZAP RISEs into the chorus, "Hoerst du mich?" |

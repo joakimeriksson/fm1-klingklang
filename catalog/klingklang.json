@@ -127,7 +127,7 @@
   "by": "Joakim Eriksson",
   "author_url": "https://github.com/joakimeriksson",
   "license": "GPL-3.0-only",
-  "untested": true,
+  "untested": false,
   "accent": "#e61e1e",
   "version": "3",
   "pack": "KLINGKLANG",
@@ -143,16 +143,16 @@
    "songs"
   ],
   "voices": "four synths at once: MINIMOOG, VOCODER, POLYMOOG, ROBODRUMS",
-  "songs": "three songs of its own: MASCHINEN-ZEIT, AUTOMAT, SATELLIT (.hbk: the page's Presets box, Restore from a file)",
+  "songs": "Four songs including WE ARE THE SANTAS with a recorded laugh, MASCHINEN-ZEIT, AUTOMAT and SATELLIT (.hbk: the page's Presets box, Restore from a file)",
   "description": "The four as one module, each on its own MIDI channel (MINIMOOG 1, VOCODER 2, POLYMOOG 3, ROBODRUMS 10), with fm1-dock's tracker playing them: patterns, a song, the vocoder's words. Three songs come with it, in the Kling Klang manner: load one with the page's Presets box (Restore from a file), pick another module and KLINGKLANG again, then SEL (the SMK-37's SCALE) to the tracker, GLO (GLOBE) for the song, PLAY.",
   "save": "SAVE on the tracker's page saves the song.",
   "file": "klingklang.dock",
   "source": "modules/klingklang, fm1-klingklang",
-  "original": "https://github.com/joakimeriksson/fm1-klingklang/tree/main/modules/klingklang",
+  "original": "https://github.com/joakimeriksson/fm1-klingklang/tree/v0.3.1/modules/klingklang",
   "links": [
    {
     "label": "source",
-    "url": "https://github.com/joakimeriksson/fm1-klingklang/tree/main/modules/klingklang"
+    "url": "https://github.com/joakimeriksson/fm1-klingklang/tree/v0.3.1/modules/klingklang"
    },
    {
     "label": "songs",
