@@ -25,6 +25,12 @@
 #include "kk_ui.h"
 #include "vc_engine.h"
 #include "vc_presets.h"
+#ifdef KK_SONG_LPC
+#include "tracker.h"
+#include "vc_song.h"
+_Static_assert(TR_WORDS == VS_ROWS && TR_WLEN == VS_WIDTH, "LPC1 requires PKS2 word layout");
+static vc_song_t clips;
+#endif
 
 #define N_USER 4
 #define SET_MAGIC 0x34435654u                   /* "TVC4": with VOICE (version 4) */
@@ -103,6 +109,16 @@ static void phrase_in(void)
     if (loaded_phrase == key) return;
     {
         const char *t = is_word(set.p.phrase) ? words[set.p.phrase - VC_WORD0] : VC_PHRASES[set.p.phrase].text;
+#ifdef KK_SONG_LPC
+        if (is_word(set.p.phrase) && set.p.src == VC_SRC_REC) {
+            unsigned i = set.p.phrase - VC_WORD0;
+            if (clips.count[i]) {
+                vc_song_frames(&vc, clips.bytes + clips.at[i], clips.count[i]);
+                loaded_phrase = key;
+                return;
+            }
+        }
+#endif
         vc_load_phrase(&vc, t);                 /* (English, '~': the English speaker's frames) */
         /* a built-in phrase's recording (SOURCE RECORD), where it has one; a song's words: the speaker */
         if (t[0] != '~')
@@ -139,6 +155,9 @@ static int data(const uint8_t *p, uint32_t n)
         for (i = 0; i < VC_WORDS; i++) words[i][0] = 0;
 #if VC_WORD_TEXT
         for (i = 0; i < VC_WORDS; i++) texts[i][0] = 0;
+#endif
+#ifdef KK_SONG_LPC
+        vs_read(&clips, tr_song.words, tr_song.n_words);
 #endif
         line_at = 0;
     } else if (n >= 3u && p[0] == 'W' && p[1] < VC_WORDS) {

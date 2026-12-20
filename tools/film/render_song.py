@@ -41,6 +41,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("fwsc"); ap.add_argument("song"); ap.add_argument("seconds", type=float); ap.add_argument("out")
     ap.add_argument("--pack")
+    ap.add_argument("--smk37", action="store_true", help="use SMK-37 SCALE, GLOBE and SEQ PLAY controls")
     a = ap.parse_args()
     a.fwsc = Path(a.fwsc).resolve()
     with tempfile.TemporaryDirectory() as t:
@@ -70,6 +71,8 @@ def main():
             raise SystemExit("the song was not written")
         keys = []
         for s, k in ((3.0, "SCL"), (4.2, "SCL"), (5.4, "SCL"), (6.6, "SCL"), (8.0, "GLO"), (PLAY_S, "PLAY")):
+            if a.smk37 or "smk37" in a.fwsc.name.lower():
+                k = {"SCL": "scale", "GLO": "globe", "PLAY": "seqplay"}[k]
             keys += [f"{int(s * 1000)}:{k}", f"{int(s * 1000) + 80}:{k}^"]
         sel = [f"1500:{hd.frame(hd.SELECT, 1, hd.name24('KLINGKLANG')).hex()}"]
         raw, _ = run(a.fwsc, flash, int((PLAY_S + a.seconds) * 1000), sel, ",".join(keys), record=True)
