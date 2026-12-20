@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KLINGKLANG: Kling Klang-style synths for the FM-1</title>
-<meta name="description" content="Four Kling Klang-style synths in one pack for fm1-dock on the FM-1 and the SMK-37: MINIMOOG, VOCODER, POLYMOOG, ROBODRUMS, a tracker and four songs. The vocoder sings in English.">
+<meta name="description" content="Four Kling Klang-style synths in one pack for fm1-dock on the FM-1 and the SMK-37: MINIMOOG, VOCODER, POLYMOOG, ROBODRUMS, a tracker, four original songs and a short play-along. The vocoder sings in English.">
 <meta property="og:title" content="KLINGKLANG for the FM-1">
 <meta property="og:description" content="Four Kling Klang-style synths in one pack, and a vocoder that sings in English.">
 <meta property="og:image" content="https://joakimeriksson.github.io/fm1-klingklang/media/hero.jpg">
@@ -24,6 +24,7 @@
     and a vocoder that sings in English.</p>
   <div class="btns">
     <a class="btn red" href="#santas">Watch We Are the Santas</a>
+    <a class="btn" href="#robots">Play The Robots</a>
     <a class="btn" href="#install">Install 0.3.1</a>
     <a class="btn" href="#video">Watch how to play it</a>
     <a class="btn" href="words.html">Write its song words</a>
@@ -87,15 +88,35 @@
 </div></section>
 
 <section id="songs"><div class="wrap">
-  <h2>Four songs</h2>
-  <p>KLINGKLANG's own, written in the Kling Klang manner; none is a transcription of a record. MASCHINEN-ZEIT comes on the
-    unit with KLINGKLANG; <b>Send</b> puts a song on it over USB. All four sing in English.</p>
+  <h2 id="robots">The Robots</h2>
+  <p class="edition">Short keyboard study · 1:43 · 115 BPM · FM-1 and SMK-37</p>
+  <p>Hear the opening through the first chorus, then take over the melody. The four synths in
+    <a href="#install">KLINGKLANG 0.3.1</a> play every part, including the robot voice.
+    Music by Ralf Hütter, Florian Schneider and Karl Bartos.</p>
   <p><b>Back up your current KLINGKLANG song first.</b> Sending a song replaces it on the unit.</p>
   <div class="sendbar">
     <button class="btn red" id="connect">Connect</button>
     <select id="sport" hidden aria-label="MIDI port"></select>
     <div id="sstatus" class="status note">Chrome or Edge, the unit on USB with fm1-dock 1.1 or later and KLINGKLANG on it.</div>
   </div>
+  <div class="btns">
+    <button class="btn send" data-song="robots-demo" data-title="THE ROBOTS · DEMO" disabled>Send demo</button>
+    <a class="btn" href="songs/robots-demo.hbk" download>Download demo (.hbk)</a>
+    <button class="btn send" data-song="robots-play-along" data-title="THE ROBOTS · PLAY-ALONG" disabled>Send play-along</button>
+    <a class="btn" href="songs/robots-play-along.hbk" download>Download play-along (.hbk)</a>
+  </div>
+  <p>Choose one version. Use <b>Connect</b> and <b>Send</b> here or restore the downloaded file in fm1-dock under
+    <b>Presets</b>. Select KLINGKLANG and leave EFFECT off.</p>
+  <p>From MINIMOOG, press <b>SEL ×4</b> on FM-1 or <b>SCALE ×4</b> on SMK-37. For the play-along, keep REC off
+    and turn SELECT (K2) to track 3, POLYMOOG. Press <b>GLO → PLAY</b> on FM-1 or <b>GLOBE → SEQ PLAY</b> on SMK-37.
+    Press the play button again to stop the loop.</p>
+  <p><b>Your part starts at 0:47.</b> Play short notes on the marked eighths. Repeat these two bars four times,
+    then once more at 1:37. The answer is shown an octave lower to fit the FM-1.</p>
+  <pre aria-label="Two bars of eighth notes">      1  &amp;  2  &amp;  3  &amp;  4  &amp;
+Call  D4 ·  ·  D4 F4 D4 ·  ·
+Reply F4 ·  G4 C5 A4 ·  ·  ·</pre>
+  <h2>Four original songs</h2>
+  <p>MASCHINEN-ZEIT comes with KLINGKLANG. Use the same USB connection to send any of these songs.</p>
   <table>
     <tr><th>Song</th><th>Key, tempo</th><th>What plays</th></tr>
     <tr><td><b>WE ARE THE SANTAS</b><br><button class="btn send" data-song="santas" data-title="WE ARE THE SANTAS" disabled>Send</button>
@@ -144,13 +165,13 @@
     <li><b>Back up your presets first.</b> Download <a href="https://github.com/joakimeriksson/fm1-klingklang/releases/download/v0.3.1/klingklang.dock">klingklang.dock</a>
       and install it under <em>Your own module</em>. If space is tight, remove the previous KLINGKLANG after backing up.
       Both releases show v3 on the unit.</li>
-    <li>Return to <a href="#songs">Songs</a>, connect and press <b>Send</b> beside We Are the Santas.
-      Or restore <a href="songs/santas.hbk" download>santas.hbk</a> from the Presets box in fm1-dock.
+    <li>Return to <a href="#songs">Songs</a>, connect and press <b>Send</b> for your chosen song.
+      Or restore your downloaded .hbk file from the Presets box in fm1-dock.
       Switch to another module and back to KLINGKLANG. Leave EFFECT off.</li>
     <li>On FM-1 press <kbd>SEL</kbd> four times, then <kbd>GLO</kbd> and <kbd>PLAY</kbd>.
       On SMK-37 press <kbd>SCALE</kbd> four times, then <kbd>GLOBE</kbd> and <kbd>SEQ PLAY</kbd>.</li>
   </ol>
-  <p class="note">The song carries its own recording. On 0.3.0 the English voice sings the same lines.
+  <p class="note">We Are the Santas carries its own recording. On 0.3.0 the English voice sings the same lines.
     <a href="https://github.com/joakimeriksson/fm1-klingklang/blob/v0.3.1/songs/recordings/README.md">Add your own recording</a>.</p>
 </div></section>
 

@@ -11,8 +11,11 @@ its own module, so you can add one, two or all four.
 | **POLYMOOG** | Moog **Polymoog 203a** | chords and the "synthetic violin" |
 | **ROBODRUMS** | the band's electronic drums: struck analog voices (a modified Maestro Rhythm King, it is said) on Synthanorma-style switch rows | the sequenced drums |
 
-The patches, patterns and phrases are written for these modules in the manner of the 1977–78 records. None is a
-transcription of a record.
+[Try the short **The Robots** study on FM-1 or SMK-37](https://joakimeriksson.github.io/fm1-klingklang/#robots).
+Choose the [demo](docs/songs/robots-demo.hbk) for the full lead or the [play-along](docs/songs/robots-play-along.hbk)
+to play the hook yourself. Both use the combined 0.3.1 pack and loop after about 1:43. **Back up KLINGKLANG bank 0
+before sending either file.** The study approximates the opening through the first chorus using synthesized sounds.
+Music by Ralf Hütter, Florian Schneider and Karl Bartos.
 
 ## What is known about the song's instruments
 

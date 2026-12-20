@@ -97,7 +97,7 @@ button.send { padding: 0.35em 1em; margin: 0.4em 0.6em 0.2em 0; }
 
 #santas { background: linear-gradient(160deg, #121c2c, var(--bg) 75%); }
 #santas .wrap { max-width: 1016px; }
-#santas .edition { color: var(--amber); font: 600 0.9rem var(--mono); letter-spacing: 0.05em; }
+#santas .edition, #songs .edition { color: var(--amber); font: 600 0.9rem var(--mono); letter-spacing: 0.05em; }
 #santas .note { margin: 1.2em 0 0; }
 @media (max-width: 900px) {
   .bar .wrap { height: auto; min-height: 64px; flex-wrap: wrap; gap: 8px; padding-block: 12px; }
@@ -119,3 +119,5 @@ button.send { padding: 0.35em 1em; margin: 0.4em 0.6em 0.2em 0; }
   .lines td.n { width: 3em; }
   .lines td.i { width: 2em; }
 }
+#robots { scroll-margin-top: 6rem; }
+#songs pre { font: 600 clamp(.78rem, 3.4vw, 1.05rem)/1.7 var(--mono); color: var(--amber); overflow-x: auto; margin-bottom: 2rem; }

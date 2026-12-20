@@ -20,7 +20,7 @@ for (const b of sends) {
       const e = hbkUnpack(new Uint8Array(await (await fetch(`songs/${b.dataset.song}.hbk`)).arrayBuffer()))[0];
       const r = await u.dock.bankWrite(e.name, e.idx, e.data);
       if (r !== "done") throw new Error(`the unit said: ${r}`);
-      u.say(`${title} is on the unit. KLINGKLANG starts again: SEL four times, GLO, PLAY.`, "ok");
+      u.say(`${title} is on the unit. Select KLINGKLANG. FM-1 · SEL ×4 → GLO → PLAY. SMK-37 · SCALE ×4 → GLOBE → SEQ PLAY.`, "ok");
     } catch (err) {
       u.say(`${title} not sent: ${err.message || err}. Is KLINGKLANG on the unit?`, "bad");
     } finally {
