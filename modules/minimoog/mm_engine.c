@@ -21,6 +21,7 @@ void mm_init(mm_t *m)
 
 void mm_set_patch(mm_t *m, const mm_patch_t *p)
 {
+    m->cutoff_offset = 0;
     if (p != &m->patch) m->patch = *p;
     p = &m->patch;
     /* the contours: the DECAY switch on, the release is the decay; off, a short 8 ms */
@@ -110,6 +111,8 @@ MM_HOT void mm_render(mm_t *m, int32_t *out, uint32_t n)
     const mm_patch_t *p = &m->patch;
     uint32_t i;
     int32_t cut_base, kbd, contour, l1, l2, l3, ln, lr, vol, loop, wheel, mod_pitch, mod_filt, mix_n, off2, off3, off1;
+    int32_t feedback = m->k_res;
+    const int filter_only = p->emphasis == 100 && !(p->o1_lvl | p->o2_lvl | p->o3_lvl | p->ring);
     if (kk_seq_block(&m->clk)) voice_off(m);
     /* the block's constants */
     cut_base = 20 * Q16 + (int32_t)p->cutoff * (110 * Q16 / 100);            /* notes 20 .. 130 */
@@ -153,7 +156,19 @@ MM_HOT void mm_render(mm_t *m, int32_t *out, uint32_t n)
             m->inc[2] = kk_inc_note(base + off3);
             cut = cut_base + KK_MUL(m->note_q16 - 60 * Q16, kbd, 16) + KK_MUL(fe >> 14, contour + m->accent_q16 * 24, 16)
                 + KK_MUL(mod >> 4, mod_filt, 16);
+            if (m->cutoff_offset) {
+                cut += m->cutoff_offset;
+                m->cutoff_offset -= m->cutoff_step;
+                if ((m->cutoff_step > 0 && m->cutoff_offset < 0) ||
+                    (m->cutoff_step < 0 && m->cutoff_offset > 0)) m->cutoff_offset = 0;
+            }
             kk_ladder_tune(&m->vcf, cut);
+            /* With the filter as the oscillator, compensate for loss of loop gain
+             * as cutoff rises. Convert g from Q30 to Q16, limit boost to 0.25. */
+            if (filter_only) {
+                int32_t boost = (m->vcf.g >> 12) - (m->vcf.g >> 15);
+                feedback = m->k_res + (boost > 16384 ? 16384 : boost);
+            }
         }
         o1 = wave(m->ph[0], m->inc[0], p->o1_wave, 0);
         o2 = wave(m->ph[1], m->inc[1], p->o2_wave, 0);
@@ -164,7 +179,7 @@ MM_HOT void mm_render(mm_t *m, int32_t *out, uint32_t n)
         if (lr) mix += KK_MUL(KK_MUL(o1, o2, 20), lr, 16);   /* the ring modulator: the sum and difference tones */
         /* the mixer's levels sum hot into the ladder, as on the instrument: three at full drive it */
         x = KK_MUL(mix, Q16 / 3 + (loop >> 1), 16);
-        y = kk_ladder_run(&m->vcf, x, m->k_res);
+        y = kk_ladder_run(&m->vcf, x, feedback);
         m->fb = y;
         /* the VCA, the accent, the volume, the DC, the output stage */
         s = KK_MUL(KK_MUL(y, le >> 10, 20), vol + (m->accent_q16 >> 1), 16);

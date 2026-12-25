@@ -44,6 +44,7 @@ typedef struct {
     int32_t bend_q16;                           /* the pitch wheel, semitones Q16 */
     kk_ladder_t vcf;
     int32_t k_res;
+    int32_t cutoff_offset, cutoff_step;  /* transient filter slide in Q16 semitones */
     kk_env_t fenv, lenv;
     int32_t accent_q16;
     int32_t gate;

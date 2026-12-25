@@ -119,7 +119,8 @@ PM_HOT void pm_render(pm_t *m, int32_t *out, uint32_t n)
             if (!v->ae.stage) continue;
             nq = (int32_t)v->note * Q16 + oct + KK_MUL(lfo, vib, 20);
             flutter = fixed_carrier && nq < 12 * Q16;
-            v->inc1 = fixed_carrier ? fixed_carrier : kk_inc_note(nq);
+            /* The sub-audio mode uses a slightly brighter centre frequency. */
+            v->inc1 = flutter ? fixed_carrier + (fixed_carrier >> 5) : fixed_carrier ? fixed_carrier : kk_inc_note(nq);
             v->inc2 = kk_inc_note(fixed_carrier ? nq : nq + det);
             cn = cut + KK_MUL(nq - 60 * Q16, kbd, 16) + KK_MUL(v->fe.level >> 14, env_amt, 16)
                + KK_MUL(Q16 - v->vel, -12 * Q16, 16);   /* a softer key, a darker note */
@@ -137,7 +138,9 @@ PM_HOT void pm_render(pm_t *m, int32_t *out, uint32_t n)
                         power = KK_MUL(power, power, 20);
                         power = KK_MUL(power, power, 20);
                         power = KK_MUL(power, power, 20);
-                        mod = KK_MUL(mod, power, 20);
+                        /* Split each burst into two lobes. The twelfth harmonic
+                         * stays phase locked to the pulse envelope. */
+                        mod = KK_MUL(kk_sin(v->ph2 * 12u), power, 20);
                     }
                     o2 = KK_MUL(o1, mod, 20);
                 } else {

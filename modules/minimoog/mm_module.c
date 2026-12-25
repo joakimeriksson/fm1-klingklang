@@ -32,6 +32,10 @@ static struct { uint32_t magic; uint8_t patch, seq, oct, page; mm_patch_t p; kk_
 static struct { uint32_t magic; mm_patch_t p[N_USER]; kk_seq_t s[N_USER]; } bank;
 static uint32_t rec, cursor, drawn_page = ~0u, drawn_state = ~0u, drawn_pos = ~0u, t_save, dirty, bank_ok;
 static uint32_t drawn_vals[4] = {~0u, ~0u, ~0u, ~0u};
+/* CC 85 alternates a filter accent. Zero resets the phase. Nonzero values
+ * leave the first pass alone and slide to the cutoff on every second trigger.
+ * A normal CC 74 before the trigger establishes the base timbre. */
+static uint8_t alternate_cut;
 static uint8_t echo[3] = {0, 122, 45};          /* CC 91, 92, 95: off until a song sets it */
 
 enum { PG_OSC1, PG_OSC2, PG_OSC3, PG_MIX, PG_VCF, PG_FENV, PG_LENV, PG_MOD, PG_OUT, PG_SEQ, PG_SETUP, N_PAGES };
@@ -322,7 +326,25 @@ static void midi(uint32_t st, uint32_t d1, uint32_t d2)
     case 0xB0:
         if (d1 == 1u) mm.wheel_live = (int32_t)(d2 * 65536u / 127u);
         else if (d1 == 7u) mm.ch_vol = (int32_t)(d2 * 65536u / 100u);   /* the channel's volume: 100 as the patch */
-        else if (d1 == 74u) { set.p.cutoff = (uint8_t)(d2 * 100u / 127u); apply_patch(); }
+        /* CC 16 trims the upper oscillators as a pair, relative to patch levels.
+         * Any patch edit or program change restores the original balance. */
+        else if (d1 == 16u) {
+            mm.patch.o2_lvl = (uint8_t)(set.p.o2_lvl * d2 / 127u);
+            mm.patch.o3_lvl = (uint8_t)(set.p.o3_lvl * d2 / 127u);
+        }
+        else if (d1 == 85u) {
+            if (!d2) alternate_cut = 0;
+            else if ((alternate_cut ^= 1u) == 0) {
+                int32_t from = set.p.cutoff;
+                set.p.cutoff = (uint8_t)(d2 * 100u / 127u);
+                apply_patch();
+                /* 800 groups of eight samples, about 145 ms at 44.1 kHz. */
+                mm.cutoff_offset = (from - set.p.cutoff) * (110 * Q16 / 100);
+                mm.cutoff_step = mm.cutoff_offset / 800;
+            }
+        }
+        /* CC 86 is a cutoff change for the non-sliding pass only. */
+        else if (d1 == 74u || (d1 == 86u && alternate_cut)) { set.p.cutoff = (uint8_t)(d2 * 100u / 127u); apply_patch(); }
         else if (d1 == 71u) { set.p.emphasis = (uint8_t)(d2 * 100u / 127u); apply_patch(); }
         else if (d1 == 80u) mm_run(&mm, d2 >= 64u);   /* the sequence run / stopped (a pack's tracker) */
         else if (d1 == 91u || d1 == 92u || d1 == 95u) {   /* the echo: 91 its level, 92 its time (3 ms a step), 95 repeats */
@@ -344,6 +366,7 @@ static int init(const hb_host_t *h)
     uint32_t i;
     H = h;
     hb_play_entry(H, key_play);                 /* PLAY's arpeggio and steps play as the keys do */
+    alternate_cut = 0;
     mm_init(&mm);
     mm_set_echo(&mm, 0, echo[2] * 100u / 127u, echo[1] * 3u);
     if (H->bank_load(&bank, sizeof bank) || bank.magic != BANK_MAGIC) {

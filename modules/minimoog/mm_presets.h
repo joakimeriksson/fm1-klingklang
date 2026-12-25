@@ -75,24 +75,21 @@ static const mm_patch_t MM_PATCHES[] = {
     { MM_2, MM_SQUARE, 0, 0,      MM_16, MM_SQUARE, 2, 90,   MM_LO, MM_TRI, 7, 0,       0, 0, 8, 0,
       95, 0, 0, 3,                0, 50, 0, 1,               0, 52, 0, 1,               0, 0, 0, 0,
       60, 40, 2, 100, "RING HIT" },
-    /* the start of "The Robots", as heard on the record: the zap, the filter alone, oscillating, its contour's
-     * slow attack (only its first part: near straight) carrying it up from C4, ~30 semitones a second, G#5 at its
-     * end after five rows at 115 (any key: the keyboard doesn't move it; the record's echo is the song's, CC 91 / 92
-     * / 95); the low drone, three octaves (a wide pulse, a square an octave under it 8
-     * cents sharp: the slow beat, a wide pulse an octave over) under a strong resonant peak that the contour carries down from ~4 kHz to ~350 Hz over three
-     * seconds (its decay at 100: ~16 semitones a second), coming in and going in ~35 ms (play D2; fitted to the
-     * record's spectrogram, both passes); the sequence bass: a 16' triangle and an 8' sharktooth through
-     * a sharp resonant peak (EMPHASIS 95, KEYBD off), with a quick filter contour and a little noise for the bright
-     * transient. The amplitude contour falls quickly so both strikes in a pair are distinct. */
-    { MM_8, MM_SAW, 0, 0,         MM_8, MM_SAW, 7, 50,       MM_8, MM_TRI, 7, 1,        0, 0, 6, 0,
-      36, 100, 90, 0,             96, 60, 100, 0,            30, 50, 100, 0,             0, 0, 0, 0,
-      80, 0, 2, 0, "ROBO ZAP" },
-    { MM_8, MM_WIDE, 65, 0,       MM_16, MM_SQUARE, 7, 58,   MM_4, MM_WIDE, 7, 1,       100, 100, 0, 0,
-      18, 89, 97, 0,              0, 100, 1, 1,              38, 40, 100, 1,            0, 0, 0, 0,
-      20, 0, 2, 0, "ROBO DRONE" },
-    { MM_16, MM_TRI, 100, 0,      MM_8, MM_SHARK, 7, 50,     MM_32, MM_SQUARE, 7, 1,    67, 0, 12, 0,
-      59, 95, 58, 0,              0, 39, 0, 1,               4, 52, 0, 1,               0, 0, 0, 0,
-      100, 30, 2, 0, "ROBO SEQ" },
+    /* ROBO ZAP uses noise to excite the self-oscillating filter. Its rising contour is independent of
+     * the key. The bank provides the repeats via CC 91, 92 and 95.
+     * ROBO DRONE favours the two wide pulses. A quiet detuned square an octave below adds movement.
+     * The lightly driven ladder lets the descending resonance pick out individual harmonics.
+     * ROBO SEQ uses two wide pulses and a saw. The short noise-rich filter attack
+     * leaves space for the bank's cutoff changes and eighth-note echo. */
+    { MM_8, MM_SAW, 0, 0,         MM_8, MM_SAW, 7, 50,       MM_8, MM_TRI, 7, 1,        0, 0, 16, 0,
+      36, 100, 100, 0,             96, 60, 100, 0,            30, 50, 100, 0,             0, 0, 0, 0,
+      29, 0, 2, 0, "ROBO ZAP" },
+    { MM_8, MM_WIDE, 32, 0,       MM_16, MM_SQUARE, 7, 58,   MM_4, MM_WIDE, 7, 1,       12, 52, 0, 0,
+      13, 98, 100, 0,              0, 100, 1, 1,              38, 40, 100, 1,            0, 0, 0, 0,
+      35, 0, 2, 0, "ROBO DRONE" },
+    { MM_16, MM_TRI, 59, 0,       MM_8, MM_SAW, 7, 50,       MM_4, MM_WIDE, 7, 1,     46, 26, 85, 0,
+      61, 93, 29, 0,              0, 23, 0, 1,               2, 57, 0, 1,               0, 0, 0, 0,
+      65, 30, 2, 0, "ROBO SEQ" },
 };
 #define MM_N_PATCHES ((uint32_t)(sizeof MM_PATCHES / sizeof MM_PATCHES[0]))
 
