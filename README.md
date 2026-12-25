@@ -13,7 +13,7 @@ its own module, so you can add one, two or all four.
 
 [Try the short **The Robots** study on FM-1 or SMK-37](https://joakimeriksson.github.io/fm1-klingklang/#robots).
 Choose the [demo](docs/songs/robots-demo.hbk) for the full lead or the [play-along](docs/songs/robots-play-along.hbk)
-to play the hook yourself. Both require [KLINGKLANG 0.3.3](https://github.com/joakimeriksson/fm1-klingklang/releases/tag/v0.3.3) and loop after about 1:43. **Back up KLINGKLANG bank 0
+to play the hook yourself. Both require [KLINGKLANG 0.3.4](https://github.com/joakimeriksson/fm1-klingklang/releases/tag/v0.3.4) and loop after about 1:43. **Back up KLINGKLANG bank 0
 before sending either file.** The study approximates the opening through the first chorus using synthesized sounds.
 Music by Ralf Hütter, Florian Schneider and Karl Bartos.
 
@@ -22,7 +22,7 @@ Music by Ralf Hütter, Florian Schneider and Karl Bartos.
 The combined module runs the vocoder on the second core when fm1-dock makes it available.
 Bass, keys and drums run on the first core. The mixer waits for the voice before the next tracker step.
 If no worker is available the parts run sequentially. This fallback can struggle with dense passages.
-The module still identifies as v3 for preset compatibility. Install the 0.3.3 binary for the Robots sounds.
+The module still identifies as v3 for preset compatibility. Install the 0.3.4 binary for the Robots sounds.
 
 For a matching build use fm1-dock commit `999d5fa1482644dd336a53b0327edabd1b63f027` and
 `tools/dock.sh klingklang`. The pack uses a local copy of that revision's pack mixer with the audio split,
