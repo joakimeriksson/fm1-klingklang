@@ -15,7 +15,11 @@ its own module, so you can add one, two or all four.
 Choose the [demo](docs/songs/robots-demo.hbk) for the full lead or the [play-along](docs/songs/robots-play-along.hbk)
 to play the hook yourself. Both require [KLINGKLANG 0.3.4](https://github.com/joakimeriksson/fm1-klingklang/releases/tag/v0.3.4) and loop after about 1:43. **Back up KLINGKLANG bank 0
 before sending either file.** The study approximates the opening through the first chorus using synthesized sounds.
-Music by Ralf Hütter, Florian Schneider and Karl Bartos.
+
+The Robots (1978), Kraftwerk. Written by Ralf Hütter, Florian Schneider and Karl Bartos. Independent synthesized
+cover, no samples from the original recording.
+
+Independent project. Not affiliated with or endorsed by Kraftwerk. Product and artist names belong to their owners.
 
 ### Audio processing in 0.3.2
 
@@ -259,7 +263,11 @@ and the halved rate halves its cost.
 
 ## Licence
 
-GPL-3.0-only (`LICENSE`), as fm1-dock. `modules/lib/kk_dsp.h` carries the exp2 table, soft clip, PolyBLEP and
+GPL-3.0-only (`LICENSE`), as fm1-dock. The GPL covers this project's own code. The Robots remains the property of its
+rights holders and is not licensed under it; that includes the composition as it appears in the demo, the play-along
+and the practice loop.
+
+`modules/lib/kk_dsp.h` carries the exp2 table, soft clip, PolyBLEP and
 analog envelope of fm1-dock's ARP 2600 module, by the same author. The VOCODER's English speaker (`vc_tts.h`) is
 measured from speech by Kokoro-82M (hexgrad, Apache-2.0; `tools/tts_corpus.py`), and `tools/tts_text.py` spells
 words with the CMU Pronouncing Dictionary (cmudict, BSD-2-Clause).
