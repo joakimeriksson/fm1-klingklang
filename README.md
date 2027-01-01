@@ -261,6 +261,11 @@ ORRERY's notes put the device at about 1.5 times the emulator's figures. All fou
 The VOCODER runs at 22.05 kHz inside and is interpolated up to 44.1 kHz. Everything it makes lies under 8 kHz,
 and the halved rate halves its cost.
 
+Notes on time: fm1-dock hands MIDI over while it draws too, to a module with `HB_F_DRAW_MIDI` (fm1-dock 1.2.1 and later; older
+ones pass the flag over). So `midi()` and all it calls draws, loads and saves nothing, and what must do that waits for the
+draw's end. In an fm1-dock checkout `tests/midi_late_test.py MODULE.dock` says how long a note waits with the screen busy
+(the limit is 8 ms): run it before a release. The rules are in fm1-dock's `docs/RESPONSIVE.md`.
+
 ## Licence
 
 GPL-3.0-only (`LICENSE`), as fm1-dock. The GPL covers this project's own code. The Robots remains the property of its
